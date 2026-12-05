@@ -13,7 +13,7 @@ const schema = z.object({
   full_name: z.string().min(2, "Enter your full name."),
   business_name: z.string().min(2, "Enter your business name."),
   email: z.string().email("Enter a valid email address."),
-  password: z.string().min(8, "Use at least 8 characters."),
+  password: z.string().min(8, "Use at least 8 characters.").max(72, "Use at most 72 characters."),
   terms: z.literal(true, { errorMap: () => ({ message: "Accept the terms to continue." }) }),
 });
 
@@ -35,10 +35,12 @@ export default function Register() {
         email: values.email,
         password: values.password,
       });
-      toast.success("Workspace created. Let's set up your business profile.");
-      navigate("/onboarding", { replace: true });
+      toast.success("Workspace created. Welcome to OpportunityOS!");
+      navigate("/app/dashboard", { replace: true });
     } catch (error) {
-      form.setError("email", { message: error instanceof Error ? error.message : "Registration failed." });
+      const message = error instanceof Error ? error.message : "Registration failed.";
+      toast.error(message);
+      form.setError("email", { message });
     }
   }
 

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
@@ -60,7 +60,7 @@ def login(payload: LoginIn, response: Response, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Incorrect email or password.")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="This account has been deactivated.")
-    user.last_login_at = datetime.utcnow().isoformat()
+    user.last_login_at = datetime.now(timezone.utc).isoformat()
     db.commit()
     tokens = tokens_for(user)
     _set_auth_cookies(response, tokens)

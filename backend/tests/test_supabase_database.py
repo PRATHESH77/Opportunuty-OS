@@ -264,6 +264,14 @@ def test_auth_and_api_persist_across_session_cycle(client):
     assert any(o["title"] == "BHEL Turbine Insulation Tender" for o in client.get("/api/v1/opportunities", headers=ws_headers).json()["items"])
     assert any(l["name"] == "Karthik Nair" for l in client.get("/api/v1/leads", headers=ws_headers).json()["items"])
 
+    # Newly registered workspace has dashboard metrics and all 5 core agents ready
+    dash = client.get("/api/v1/dashboard", headers=ws_headers)
+    assert dash.status_code == 200
+    assert dash.json()["kpis"]["total_opportunities"] == 1
+    agents_res = client.get("/api/v1/agents", headers=ws_headers)
+    assert agents_res.status_code == 200
+    assert len(agents_res.json()["items"]) == 5
+
 
 def test_optional_live_supabase_connection_smoke():
     """Runs when TEST_SUPABASE_DATABASE_URL is configured; skipped cleanly in offline CI."""

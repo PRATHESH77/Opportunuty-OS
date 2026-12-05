@@ -38,18 +38,20 @@ export default function Login() {
     try {
       const session = await login(values.email, values.password);
       toast.success(`Welcome back, ${session.user.full_name.split(" ")[0]}`);
-      navigate(session.business?.onboarding_complete ? destination(location.state) : "/onboarding", { replace: true });
+      navigate(destination(location.state), { replace: true });
     } catch (error) {
-      form.setError("password", { message: error instanceof Error ? error.message : "Sign in failed." });
+      const message = error instanceof Error ? error.message : "Sign in failed.";
+      toast.error(message);
+      form.setError("password", { message });
     }
   }
 
   async function demoLogin() {
     setDemoLoading(true);
     try {
-      const session = await login("demo@opportunityos.in", "Demo@12345");
+      await login("demo@opportunityos.in", "Demo@12345");
       toast.success("Signed in to the sample workspace");
-      navigate(session.business?.onboarding_complete ? "/app/dashboard" : "/onboarding", { replace: true });
+      navigate("/app/dashboard", { replace: true });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Demo sign in failed.");
     } finally {

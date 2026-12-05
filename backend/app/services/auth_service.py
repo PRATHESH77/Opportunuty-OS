@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.core.security import create_access_token, create_refresh_token, hash_password
-from app.models import Business, BusinessMember, User
+from app.models import Agent, Business, BusinessMember, User
 
 
 def slugify(value: str) -> str:
@@ -33,6 +33,23 @@ def create_user_with_business(db, full_name: str, email: str, password: str, bus
     db.add(business)
     db.flush()
     db.add(BusinessMember(business_id=business.id, user_id=user.id, role="owner"))
+    default_agents = [
+        ("discovery", "Discovery Agent", "Searches procurement portals and the open web, extracts structured opportunity data and stores source evidence.", "Olostep"),
+        ("intelligence", "Business Intelligence Agent", "Researches buyer companies, enriches firmographics and prepares company intelligence reports.", "Crustdata"),
+        ("qualification", "Qualification Agent", "Compares tender requirements with your recorded capabilities and applies mandatory eligibility rules.", "Rules engine"),
+        ("proposal", "Proposal Agent", "Builds proposal drafts from verified business data and flags every missing fact for human input.", "LLM + templates"),
+        ("workflow", "Workflow Agent", "Coordinates reminders, approval gates and follow-up execution through the native execution engine.", "Native Engine"),
+    ]
+    for key, name, description, provider in default_agents:
+        db.add(Agent(
+            business_id=business.id,
+            key=key,
+            name=name,
+            description=description,
+            provider=provider,
+            status="active",
+            total_runs=0,
+        ))
     user.last_login_at = datetime.now(timezone.utc).isoformat()
     db.commit()
     return user, business

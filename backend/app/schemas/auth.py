@@ -4,7 +4,7 @@ from pydantic import BaseModel, EmailStr, Field
 class RegisterIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=8, max_length=72)
     business_name: str = Field(min_length=2, max_length=200)
 
 
@@ -19,7 +19,7 @@ class ForgotPasswordIn(BaseModel):
 
 class ResetPasswordIn(BaseModel):
     token: str
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=8, max_length=72)
 
 
 class ProfileUpdateIn(BaseModel):
@@ -30,7 +30,7 @@ class ProfileUpdateIn(BaseModel):
 
 class ChangePasswordIn(BaseModel):
     current_password: str
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: str = Field(min_length=8, max_length=72)
 
 
 class NotificationPrefsIn(BaseModel):

@@ -27,6 +27,6 @@ export function ProtectedRoute() {
 export function PublicOnlyRoute() {
   const { session, loading } = useAuth();
   if (loading) return <div className="min-h-screen bg-canvas" />;
-  if (session) return <Navigate to={session.business?.onboarding_complete ? "/app/dashboard" : "/onboarding"} replace />;
+  if (session) return <Navigate to="/app/dashboard" replace />;
   return <Outlet />;
 }

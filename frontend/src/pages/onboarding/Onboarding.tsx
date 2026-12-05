@@ -176,6 +176,17 @@ export default function Onboarding() {
     }
   }
 
+  async function saveAndExit() {
+    try {
+      await saveProfile.mutateAsync(payloadForStep(step));
+      toast.success("Progress saved");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save progress");
+    } finally {
+      navigate("/app/dashboard", { replace: true });
+    }
+  }
+
   async function saveDraft() {
     try {
       await saveProfile.mutateAsync(payloadForStep(step));
@@ -234,8 +245,8 @@ export default function Onboarding() {
           <Logo />
           <div className="flex items-center gap-3">
             <span className="hidden text-[11.5px] text-muted sm:inline">Step {step} of 6</span>
-            <Button variant="ghost" size="sm" onClick={saveDraft} loading={saveProfile.isPending}>
-              Save and exit
+            <Button variant="ghost" size="sm" onClick={saveAndExit} loading={saveProfile.isPending}>
+              Save &amp; go to dashboard
             </Button>
           </div>
         </div>

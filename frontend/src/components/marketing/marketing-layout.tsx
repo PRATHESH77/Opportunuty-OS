@@ -102,12 +102,22 @@ export function MarketingLayout() {
                 </Link>
               ))}
               <div className="mt-2 flex gap-2 border-t border-line pt-3">
-                <Link to="/login" className="flex-1">
-                  <Button variant="secondary" className="w-full">Sign in</Button>
-                </Link>
-                <Link to="/register" className="flex-1">
-                  <Button variant="primary" className="w-full">Get started</Button>
-                </Link>
+                {session ? (
+                  <Link to="/app/dashboard" className="flex-1">
+                    <Button variant="primary" className="w-full">
+                      Open workspace <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/login" className="flex-1">
+                      <Button variant="secondary" className="w-full">Sign in</Button>
+                    </Link>
+                    <Link to="/register" className="flex-1">
+                      <Button variant="primary" className="w-full">Get started</Button>
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>
