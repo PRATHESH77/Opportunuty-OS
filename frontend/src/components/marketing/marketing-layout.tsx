@@ -157,7 +157,7 @@ function Footer() {
       title: "Resources",
       links: [
         { label: "Opportunity qualification", to: "/how-it-works" },
-        { label: "Integration guide", to: "/features" },
+        { label: "Platform capabilities", to: "/features" },
         { label: "API documentation", to: "/contact" },
         { label: "Support", to: "/contact" },
       ],

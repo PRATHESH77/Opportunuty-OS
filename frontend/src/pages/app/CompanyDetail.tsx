@@ -299,8 +299,7 @@ export default function CompanyDetail() {
       {data.crustdata_connected ? null : (
         <div className="flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-3 text-[11.5px] text-muted">
           <Building2 className="h-3.5 w-3.5" />
-          Crustdata is not connected, so enrichment will report an integration error rather than returning invented data.
-          <Link to="/app/integrations" className="ml-auto font-medium text-accent hover:underline">Connect</Link>
+          Live external enrichment is managed server-side; unavailable fields are never fabricated.
         </div>
       )}
     </div>

@@ -1,7 +1,6 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
-  Blocks,
   Bot,
   Building2,
   CalendarDays,
@@ -56,7 +55,6 @@ const GROUPS = [
   {
     label: "System",
     items: [
-      { to: "/app/integrations", label: "Integrations", icon: Blocks },
       { to: "/app/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -177,7 +175,7 @@ export function Sidebar({
               <span className="text-[11px] font-medium text-ink">{plan}</span>
               <Badge tone="accent">Trial</Badge>
             </div>
-            <p className="mt-1 text-[10.5px] leading-4 text-muted">Sample data workspace. Connect integrations to go live.</p>
+            <p className="mt-1 text-[10.5px] leading-4 text-muted">Sample data workspace. Add opportunities or complete your profile.</p>
           </div>
         ) : null}
         <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>

@@ -6,8 +6,8 @@ const PRIVACY = [
     body: "Account details you provide (name, email, business profile), records you create in the workspace (opportunities, leads, companies, proposals, tasks), and technical logs required to operate the service.",
   },
   {
-    title: "How integration data is handled",
-    body: "Provider API keys you configure are encrypted at rest, used only for server-side requests on your behalf, and never returned to the browser. Search and enrichment results are stored with their source URL and retrieval timestamp.",
+    title: "How server-side providers work",
+    body: "All external discovery and AI requests execute exclusively on the server side. No provider API keys or server environment credentials are ever exposed or returned to the browser. Search and enrichment results are stored with their source URL and retrieval timestamp.",
   },
   {
     title: "What we do not do",
@@ -19,7 +19,7 @@ const PRIVACY = [
   },
   {
     title: "Your controls",
-    body: "Role-based access limits sensitive actions to administrators and owners. Integration credentials can be rotated or disconnected at any time, which immediately stops new provider requests.",
+    body: "Role-based access limits sensitive approvals and workspace actions to managers, administrators and owners.",
   },
 ];
 
@@ -30,7 +30,7 @@ const TERMS = [
   },
   {
     title: "Your responsibilities",
-    body: "You are responsible for the accuracy of business information you enter, for the credentials you store, and for reviewing any generated content before it is submitted to a buyer.",
+    body: "You are responsible for the accuracy of business information you enter and for reviewing any generated content before it is submitted to a buyer.",
   },
   {
     title: "No guarantee of award",

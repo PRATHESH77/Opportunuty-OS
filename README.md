@@ -1,279 +1,188 @@
 # OpportunityOS
 
-A business development platform for Indian MSMEs: find relevant tenders and
-buyer requirements, decide which ones are worth pursuing with a deterministic
-eligibility engine, work the pipeline in a light CRM, draft proposals from
-recorded facts, and run repeatable follow-up work through agents and
-automations.
+**An AI-Powered Business Development Operating System for Indian MSMEs.**
 
-The marketing site and the authenticated workspace are one application:
-React + TypeScript on the front end, FastAPI + SQLAlchemy on the back end.
+OpportunityOS unifies opportunity discovery, buyer research, deterministic tender qualification, evidence-backed proposal drafting, CRM lead tracking, and a self-contained native execution engine inside a single workspace — built with React + TypeScript on the frontend, FastAPI + SQLAlchemy 2.0 on the backend, and Supabase PostgreSQL for persistent multi-tenant storage.
 
-## What is real in this build
+---
 
-- Authentication with hashed passwords, HTTP-only cookie sessions, refresh
-  tokens and per-workspace membership checks.
-- A relational data model with 26 tables, created from SQLAlchemy models and
-  seeded with a complete demo workspace.
-- Opportunity matching computed in Python from your business profile, with
-  mandatory requirements always overriding the weighted score.
-- Five agents and workflow automation that record every execution, input,
-  step, output and error.
-- Discovery that either uses a live provider or fails visibly. There is no
-  silent fallback to fabricated opportunities.
-- Proposal drafting, section editing, approval, submission and printable export.
+## 1. What We Are Building
 
-External providers (Olostep, Crustdata, OpenAI-compatible LLMs, Google Gemini, Keploy)
-are optional. When they are not configured, the dependent feature is disabled or
-fails with a clear integration error, and the UI says so. All workflow automation,
-background job scheduling, retries and human approval gates run natively inside
-OpportunityOS with no external workflow orchestrator required.
+Growing B2B businesses and MSMEs do not lack capabilities — they lose deals because business development runs across disconnected spreadsheets, government portals, PDFs, email threads, and ad-hoc reminders.
 
-## Stack
+**OpportunityOS operates as a coordinated AI Business Development Department** that takes an MSME from raw opportunity discovery all the way to qualified bids, customized proposals, and disciplined follow-ups while keeping humans in full control of commercial commitments.
 
-| Layer | Choice |
+---
+
+## 2. The Problem We Solved
+
+| Pain Point for Indian MSMEs | How OpportunityOS Solves It |
 | --- | --- |
-| Front end | React 18, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query, React Hook Form + Zod |
-| UI | Hand-rolled accessible component kit, Lucide icons, Recharts |
-| API | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0, PyJWT, bcrypt |
-| Database | SQLite by default, PostgreSQL via `DATABASE_URL` |
-| Tests | pytest + FastAPI TestClient |
+| **Scattered tenders & buyer opportunities** | **Dual Discovery Radar** runs separate **Procurement Radar** (tenders, RFPs, RFQs, grants) and **B2B Customer Radar** (target companies) pipelines tied directly to the saved business profile. |
+| **Wasted effort on ineligible bids** | **Deterministic Eligibility Engine** parses mandatory certifications, years of experience, financial thresholds, and location constraints in Python before a team invests days drafting a bid. |
+| **Slow manual company research** | **B2B Intelligence** enriches target accounts, evaluates product/industry fit, flags data gaps honestly, and converts qualified companies into CRM leads in one click. |
+| **Blank-page proposal writing & AI hallucinations** | **Proposal Studio** generates 12-section structured drafts strictly from verified workspace facts, marking missing details as explicit human placeholders instead of inventing numbers or certifications. |
+| **Missed deadlines & forgotten follow-ups** | **Native Autonomous Execution Engine** schedules deadline reminders, missing-document checks, follow-up tasks, and weekly BD reports automatically — without requiring n8n, Zapier, or Redis. |
+| **Security & external-action risk** | **Approval Centre** blocks external submissions or customer messages behind SHA-256 payload-locked human sign-off, while all DB and provider secrets stay strictly server-side (never exposed in the browser). |
 
-## Quick start
+---
 
-Requirements: Node 18+, Python 3.11+.
+## 3. End-to-End Platform Flow
 
+```mermaid
+flowchart LR
+  A["1. Business Profile & Capabilities"] --> B["2. Discovery Radar (Procurement & B2B)"]
+  B --> C["3. Deterministic Qualification & Scoring"]
+  C --> D["4. CRM Leads & Company Intelligence"]
+  C --> E["5. Proposal Studio (12 Sections + Evidence)"]
+  E --> F["6. Native Automation Engine & Approval Centre"]
+  D --> F
+  F --> G["7. Tasks, Calendar & BD Analytics"]
+```
+
+1. **Workspace Registration & Business Profile**: Founders or BD leads register (`/register`), create an isolated workspace stored in Supabase PostgreSQL, and record products, services, certifications, licenses, service regions, and years of experience.
+2. **Dual Discovery Radar (`/app/discover`)**:
+   - **Procurement Radar**: Searches public procurement sources via Olostep, retrieves original source pages, extracts structured tender fields (title, buyer, reference number, publication date, deadline, budget, scope, eligibility), deduplicates records, and stores source URLs + timestamps in `evidence_records`.
+   - **B2B Customer Radar**: Searches and enriches buyer companies via Crustdata, computes suitability against the business's catalog, generates a Company Intelligence Report, and supports one-click lead conversion.
+   - Supports consistent multi-filter search across both live and labelled sample datasets.
+3. **Deterministic Qualification Engine (`/app/opportunities`)**:
+   Scores opportunities transparently across five dimensions:
+   ```text
+   score = 0.35 · product relevance
+         + 0.25 · location suitability
+         + 0.20 · eligibility
+         + 0.10 · certifications and capabilities
+         + 0.10 · deadline feasibility
+   ```
+   - Any mandatory `not_matched` criterion (e.g., missing certification or experience shortfall) forces `eligibility = not_matched` and caps the score at **30**.
+   - Any mandatory `needs_verification` criterion caps the score at **85** until verified.
+4. **CRM & Buyer Intelligence (`/app/leads`, `/app/companies`)**: Tracks buyer interactions, follow-up dates, pipeline stages, CSV import/export, and conversion between companies, leads, and opportunities.
+5. **Proposal Studio (`/app/proposals`)**: Builds and versions 12 structured sections (including Cover Page and Compliance Matrix), supports autosave + version diffs, uses optional server-side OpenAI or Google Gemini (with deterministic template fallback), enforces human approval, and exports printable briefs.
+6. **Native Autonomous Execution Engine (`/app/automation`, `python -m app.worker`)**:
+   - Database-backed `AutomationJob` queue (`FOR UPDATE SKIP LOCKED` on PostgreSQL), timezone-aware recurring `JobScheduler`, exponential-backoff `RetryManager`, expired-lease crash recovery, `ActionRegistry`, and **Approval Centre** (`ApprovalRequest`).
+7. **Insights & Execution (`/app/dashboard`, `/app/tasks`, `/app/calendar`, `/app/analytics`)**: Live funnel conversion metrics, deadline horizon, audit trail, and workspace exports.
+
+---
+
+## 4. Business Impact & Target Adoption
+
+### Business Impact for MSMEs
+- **Faster Go / No-Go Bid Decisions**: Teams identify disqualifying tender clauses in seconds rather than hours of manual PDF reading, redirecting bid capacity toward high-fit opportunities.
+- **Zero Missed Deadlines & Consistent Follow-Through**: Automated 10-day deadline windows, missing-document tasks, and weekday lead follow-up queues eliminate pipeline leakage.
+- **Audit-Ready Proposals & Governance**: Every extracted tender fact links back to its source URL and retrieval timestamp, and no external submission occurs without recorded human approval.
+- **Lower Operational Tooling Overhead**: Consolidates discovery, CRM, bid qualification, proposal drafting, task tracking, and background workflow execution into one platform without paying for separate automation SaaS tools.
+
+### Target Users & Growth Potential
+OpportunityOS is designed for a broad, underserved B2B segment:
+- **Indian Manufacturing & Industrial MSMEs** bidding on GeM, PSU, state industrial corporation (MIDC/SIDC), and enterprise supply tenders.
+- **IT Services, SaaS & System Integrators** responding to government RFPs and enterprise RFQs.
+- **EPC, Construction, Engineering & Healthcare Suppliers** managing multi-certification compliance and recurring vendor empanelments.
+- **B2B Consultants & Bid Agencies** managing multiple client businesses cleanly through multi-workspace isolation and role-based access (`owner`, `administrator`, `manager`, `member`).
+
+By pairing an immediately usable workspace (labelled sample data + deterministic rules) with live discovery and native automation, OpportunityOS supports bottom-up adoption by solo founders and scales naturally to 5–50 seat BD teams.
+
+---
+
+## 5. Architecture & Security Model
+
+| Layer | Technology & Role |
+| --- | --- |
+| **Frontend** | React 18, Vite, TypeScript, Tailwind CSS, TanStack Query, React Router, React Hook Form + Zod, Recharts |
+| **Backend API** | FastAPI, Pydantic v2, SQLAlchemy 2.0, Psycopg 3 (`psycopg[binary]`), PyJWT, bcrypt, Alembic |
+| **Worker Process** | Standalone Python worker (`python -m app.worker`) sharing the PostgreSQL database queue |
+| **Database** | **Supabase PostgreSQL** (Session Pooler with SSL) in production; SQLite supported locally for development & tests |
+| **Server-Side AI & Data Providers** | Optional server-side Olostep, Crustdata, OpenAI-compatible LLMs, Google Gemini (`generateContent`), Keploy |
+
+### Security Guarantees
+- **Zero Secrets in the Frontend**: No database credentials, server environment variables, or external provider API keys are exposed in the React UI or shipped to the browser. All database queries, discovery scrapes, company enrichments, and LLM calls run strictly on the backend.
+- **Workspace Isolation & RBAC**: Every `/api/v1/*` business query scopes strictly by `business_id` after verifying `BusinessMember` membership and role (`require_min_role`).
+- **Session Security**: Passwords use `bcrypt` hashing; JWT access/refresh tokens use HTTP-only cookies (`SameSite=None; Secure` in HTTPS production) with Bearer fallback for cross-origin SPA hosting.
+
+---
+
+## 6. Database Schema (29 Tables + Alembic)
+
+Managed via SQLAlchemy 2.0 models (`backend/app/models/`) and versioned Alembic migrations (`backend/migrations/versions/`):
+- **Identity & Workspaces**: `users`, `businesses`, `business_members`, `business_products`, `business_services`, `business_certifications`, `business_documents`
+- **Discovery & Qualification**: `opportunities`, `opportunity_sources`, `opportunity_requirements`, `opportunity_matches`, `evidence_records`, `discovery_jobs`, `saved_searches`
+- **CRM & Proposals**: `companies`, `leads`, `lead_interactions`, `proposals`, `proposal_versions`
+- **Agents & Native Automation**: `agents`, `agent_runs`, `workflows`, `workflow_runs`, `automation_jobs`, `approval_requests`
+- **Operations & Governance**: `tasks`, `notifications`, `integrations`, `audit_logs`
+
+For fresh Supabase PostgreSQL initialization, either run `alembic upgrade head` in `backend/` or execute [backend/migrations/supabase_schema.sql](backend/migrations/supabase_schema.sql) in the Supabase SQL Editor.
+
+---
+
+## 7. Quick Start (Local Development)
+
+**Prerequisites**: Node 18+, Python 3.11+.
+
+### 1. Backend API
 ```bash
-# 1. Front end dependencies
-cd frontend
-npm install
-
-# 2. Back end API (second terminal)
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # local defaults work as-is
+cp .env.example .env
+# Optional: set DATABASE_URL in backend/.env to your Supabase Session Pooler URI
+alembic upgrade head
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-# 3. Native Autonomous Execution Worker (third terminal)
+### 2. Native Background Worker (Optional for queued/scheduled jobs)
+```bash
 cd backend
-source .venv/bin/activate
 python -m app.worker
 ```
 
-In a fourth terminal:
-
+### 3. Frontend
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
+Open http://localhost:3000 (Vite proxies `/api` to `127.0.0.1:8000`).
 
-Open http://localhost:3000. Vite proxies `/api` to `127.0.0.1:8000`, so session
-cookies stay same-origin in development.
+---
 
-### Demo account
+## 8. Environment Variables (`backend/.env`)
 
-| Email | Password |
-| --- | --- |
-| `demo@opportunityos.in` | `Demo@12345` |
-
-The demo user owns two workspaces (Northline Electricals, a manufacturing
-business, and Pixelforge IT Services). The seed is idempotent and runs on
-startup only when the database is empty. Use the workspace switcher in the
-sidebar to move between them.
-
-## Configuration
-
-Backend configuration is read from `backend/.env` (template:
-`backend/.env.example`; a root copy is at `.env.example`). Never commit `.env`.
+All runtime secrets live exclusively in `backend/.env` (ignored by Git):
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Supabase PostgreSQL Session Pooler URI (or leave empty in dev for local SQLite) |
-| `SECRET_KEY`, `JWT_SECRET_KEY` | Token signing; set distinct random values outside development |
-| `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_DAYS` | Session lifetime |
-| `COOKIE_SECURE` | Set to `true` behind HTTPS |
-| `FRONTEND_URL` | Allowed CORS origin |
-| `OLOSTEP_API_KEY` | Live discovery (required for live procurement radar) |
-| `CRUSTDATA_API_KEY` | Company enrichment (required for live B2B discovery) |
-| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Optional OpenAI-compatible proposal & extraction AI |
-| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_BASE_URL` | Optional native Google Gemini AI provider |
+| `ENV` | `development` or `production` |
+| `DATABASE_URL` | Supabase PostgreSQL Session Pooler URI (`postgresql+psycopg://...?sslmode=require`), or leave blank in dev for local SQLite |
+| `SECRET_KEY`, `JWT_SECRET_KEY` | Distinct 32+ char random secrets in production |
+| `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_DAYS` | JWT session lifetimes (`60`, `14`) |
+| `COOKIE_SECURE` | `true` behind HTTPS in production |
+| `FRONTEND_URL` | Allowed CORS origin(s), e.g. `https://opportunuty-os.onrender.com` |
 | `WORKER_POLL_INTERVAL` | Polling interval in seconds for `python -m app.worker` (default `5`) |
-| `KEPLOY_CONFIGURATION` | Optional API testing integration |
+| `OLOSTEP_API_KEY` | Optional server-side live procurement discovery |
+| `CRUSTDATA_API_KEY` | Optional server-side B2B company intelligence |
+| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Optional OpenAI-compatible LLM support |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_BASE_URL` | Optional Google Gemini native API support |
 
-Provider keys can also be entered in **Integrations** inside the app, where they
-are encrypted at rest with a key derived from `SECRET_KEY` and returned to the
-browser only as a mask.
-
-## Matching engine
-
-`backend/app/services/matching_service.py` is the single place where an
-opportunity is judged. Scores are deterministic:
-
-```
-score = 0.35 · product relevance
-      + 0.25 · location suitability
-      + 0.20 · eligibility
-      + 0.10 · certifications and capabilities
-      + 0.10 · deadline feasibility
-```
-
-Each dimension is computed from stored records (catalogue keywords, service
-regions, certifications, licences, documents, years of experience, deadline).
-Requirements are checked in Python:
-
-- a mandatory `not_matched` requirement forces `eligibility = not_matched` and
-  caps the overall score at 30;
-- a mandatory `needs_verification` requirement caps the score at 85;
-- missing evidence is listed as required information instead of being assumed.
-
-Matching only recognises a certification or licence when the names fully
-contain one another or share a strong token overlap. Sharing a single generic
-token (for example "ISO") is not enough, so an ISO 9001 certificate cannot
-satisfy an ISO 27001 requirement. This is covered by unit tests.
-
-## Discovery
-
-The Discover screen starts a job with a visible staged progress log.
-
-- **Live mode** calls Olostep (`https://api.olostep.com/v1`) with the configured
-  key. If the key is missing or the provider fails, the job fails with the
-  provider error. No opportunities are written.
-- **Sample dataset mode** is explicit in the request and in the results. It
-  reads the seeded records, which are labelled as sample data and use
-  `sample.opportunityos.dev` URLs. Nothing is presented as a live tender.
-
-## Project structure
-
-```
-frontend/
-  src/components/app/      shell: sidebar, header, command menu, guards
-  src/components/marketing/ marketing layout and product preview
-  src/components/ui/       button, input, dialog, table, feedback, badges
-  src/lib/                 api client, session, theme, types, utilities
-  src/pages/marketing/     public pages
-  src/pages/auth/          login, register, forgot password
-  src/pages/onboarding/    six-step business onboarding
-  src/pages/app/           dashboard, discovery, opportunities, leads,
-                           companies, proposals, agents, automation, tasks,
-                           calendar, analytics, integrations, settings
-  index.html               Vite entry document
-  vite.config.ts           dev server, `/api` proxy, `@` alias
-  tailwind.config.js       design tokens and theme extensions
-
-backend/
-  app/api/routes/          one module per resource
-  app/agents/              five agents + orchestrator
-  app/services/            matching, discovery, proposals, analytics, workflows,
-                           notifications, integrations, auth
-  app/engine/              native queue, scheduler, actions, approvals, retry engine
-  app/integrations/        olostep, crustdata, llm (OpenAI & Gemini), keploy adapters
-  app/models/              SQLAlchemy models (including AutomationJob & ApprovalRequest)
-  app/worker.py            standalone worker entrypoint (`python -m app.worker`)
-  app/core/                configuration, security, permissions, logging
-  seed.py                  idempotent demo workspace
-  migrations/README.md     schema strategy and Alembic setup
-  tests/                   matching engine and API tests
-```
-
-## Routes
-
-Public: `/`, `/features`, `/how-it-works`, `/solutions`, `/pricing`, `/about`,
-`/contact`, `/login`, `/register`, `/forgot-password`, `/privacy`, `/terms`.
-
-Authenticated: `/app/dashboard`, `/app/discover`, `/app/opportunities`,
-`/app/opportunities/:id`, `/app/leads`, `/app/leads/:id`, `/app/companies`,
-`/app/companies/:id`, `/app/proposals`, `/app/proposals/:id`, `/app/agents`,
-`/app/automation`, `/app/tasks`, `/app/calendar`, `/app/analytics`,
-`/app/integrations`, `/app/settings`, plus `/onboarding`.
-
-Every `/app/*` route is behind a session check and requires a workspace
-membership. Integrations management requires the administrator or owner role.
-
-## API
-
-Base path `/api/v1`; interactive docs at `/api/docs`.
-
-| Area | Endpoints |
+### Frontend Variable (`frontend/.env` / Render Static Site)
+| Variable | Purpose |
 | --- | --- |
-| Auth | register, login, logout, refresh, forgot/reset password, me, workspaces, profile, change password |
-| Business | profile, products/services, certifications, members, export, deletion request |
-| Discovery | capabilities, search, jobs, job detail, results |
-| Opportunities | list/filter/sort, create, detail, qualify, save, requirements, convert to lead, status |
-| Leads | list, create, import/export CSV, detail, interactions, convert to opportunity |
-| Companies | list, create, detail, update, delete, enrich |
-| Proposals | list, create, detail, update sections, generate, regenerate section, approve, submit, export |
-| Agents | list, runs, run detail, agent detail, run, pause, resume |
-| Automation | workflows, create/update/delete, run, jobs queue, cancel/retry, approvals, execution history |
-| Tasks | list with counts, create, update, delete |
-| Calendar | combined deadlines, tasks, proposals, follow-ups |
-| Analytics | range and industry filtered aggregates |
-| Integrations | list, configure, test, disconnect |
-| Other | dashboard, search, notifications, contact |
+| `VITE_API_BASE_URL` | Backend API URL in split-origin production (e.g. `https://<backend>.onrender.com/api/v1`); leave empty locally |
 
-Workspace-scoped requests require the `X-Workspace-Id` header (the client sends
-it automatically after login) and are rejected when the user is not a member.
+---
 
-## Tests
+## 9. Deployment (Render + Supabase)
+
+A ready-to-use Render Blueprint is included in [render.yaml](render.yaml):
+1. **Supabase**: Run [backend/migrations/supabase_schema.sql](backend/migrations/supabase_schema.sql) (or `alembic upgrade head`) and copy the **Session Pooler** URI (`port 5432`, `?sslmode=require`).
+2. **Backend Web Service**: Root Directory `backend`, Build `pip install -r requirements.txt`, Start `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`, Health Check `/api/health`.
+3. **Frontend Static Site**: Root Directory `frontend`, Build `npm ci && npm run build`, Publish `dist`, Rewrite `/*` → `/index.html`, Env `VITE_API_BASE_URL=https://<backend>.onrender.com/api/v1`.
+
+---
+
+## 10. Tests
 
 ```bash
 cd backend
-source .venv/bin/activate
-pip install pytest
 python -m pytest tests -q
 ```
-
-Coverage includes the weighted score formula, the mandatory override for a
-missing certification, the verification cap, the experience shortfall, the
-deadline rule, authentication, rejection of unauthenticated calls, cross
-workspace access, dashboard and opportunity detail shapes, the task lifecycle
-and the contact endpoint.
-
-## Deployment
-
-1. **Database (Supabase PostgreSQL)** — create a Supabase project and copy its **Session Pooler** URI into `backend/.env`:
-   `DATABASE_URL=postgresql+psycopg://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres?sslmode=require`
-   Apply migrations cleanly before starting the API or worker:
-   ```bash
-   cd backend
-   alembic upgrade head
-   ```
-   To migrate existing local SQLite records into Supabase without touching the SQLite file, use `python -m app.database.migrate_sqlite --dry-run` followed by `--confirm`. See `backend/migrations/README.md` for details.
-2. **Secrets** — set long, distinct `SECRET_KEY` and `JWT_SECRET_KEY` values in
-   the platform secret store. Set `COOKIE_SECURE=true` and the real
-   `FRONTEND_URL` behind HTTPS.
-3. **API & Worker** — install `backend/requirements.txt` and run migrations before starting:
-   - API process: `uvicorn app.main:app --host 0.0.0.0 --port 8000` behind a reverse proxy.
-   - Worker process: `python -m app.worker` connected to the same PostgreSQL `DATABASE_URL` (uses `SELECT ... FOR UPDATE SKIP LOCKED` for safe concurrent locking).
-4. **Front end** — `cd frontend && npm ci && npm run build`, then serve
-   `frontend/dist/` as static files. Route `/api` to the API process on the same origin so cookies remain
-   first-party, or configure CORS plus an `API_BASE` rewrite.
-5. **Health** — `GET /api/health` checks SQL connectivity (`SELECT 1`), dialect, server version, SSL enforcement and latency, returning `503` if unavailable.
-
-The demo seed runs automatically on an empty database. Disable it for a
-production tenant by removing the `seed_if_empty` call from the startup handler
-or by only seeding a dedicated demo deployment.
-
-## Security notes
-
-- Passwords are bcrypt hashed; access and refresh tokens are JWTs delivered as
-  HTTP-only cookies.
-- Every workspace query is scoped by `business_id` after a membership check.
-  Client-supplied ids are never trusted for ownership.
-- Provider credentials are encrypted at rest and masked in every response.
-- No secret is bundled into the front end. `.env` files are git-ignored.
-- Errors returned to the browser are generic; details are logged server-side.
-
-## API testing with Keploy
-
-See `backend/app/integrations/keploy/README.md` for recording and replaying
-sessions against the running API, including the login-first cookie flow.
-
-## Design system
-
-Light theme by default with a dark mode, palette built on `#F7F8FA` (canvas),
-`#172033` (ink) and `#718096` (muted) with a navy-indigo brand and a violet-blue
-accent.    Tokens are CSS variables in `frontend/src/index.css` and Tailwind extensions
-in `frontend/tailwind.config.js`; spacing follows an 8-point scale and type uses
-Inter.
+Covers authentication & workspace isolation, deterministic matching rules & overrides, search filters, Supabase PostgreSQL config/migrations/persistence, SQLite migration utility, native job queue/locking/retries/approvals, and mocked Olostep/Crustdata/OpenAI/Gemini providers.

@@ -33,7 +33,6 @@ import Automation from "@/pages/app/Automation";
 import TasksPage from "@/pages/app/Tasks";
 import CalendarPage from "@/pages/app/CalendarPage";
 import Analytics from "@/pages/app/Analytics";
-import Integrations from "@/pages/app/Integrations";
 import SettingsPage from "@/pages/app/Settings";
 
 export default function App() {
@@ -77,7 +76,6 @@ export default function App() {
           <Route path="tasks" element={<TasksPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="analytics" element={<Analytics />} />
-          <Route path="integrations" element={<Integrations />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>

@@ -272,7 +272,7 @@ function TeamTab({ role }: { role: string | null }) {
     <Card>
       <CardHeader
         title="Team"
-        description="Roles control access to integrations, approvals and workspace settings"
+        description="Roles control access to approvals, agents and workspace settings"
         action={canManage ? <Button size="sm" variant="primary" onClick={() => setInviteOpen(true)}><UserPlus className="h-3.5 w-3.5" /> Add member</Button> : undefined}
       />
       {members.isLoading ? (
@@ -444,7 +444,7 @@ function DataTab({ business, user }: { business: Business | null; user: import("
         <CardHeader title="Delete workspace data" description="Irreversible once processed" />
         <div className="space-y-3 p-4">
           <p className="text-[11.5px] leading-5 text-muted">
-            Deletion removes opportunities, leads, proposals, agents and integrations for this workspace. Export first if you
+            Deletion removes opportunities, leads, proposals, agents and workflows for this workspace. Export first if you
             need a copy. Requests are reviewed before processing.
           </p>
           <Button size="sm" variant="danger" onClick={() => setDeleteOpen(true)}>Request deletion</Button>

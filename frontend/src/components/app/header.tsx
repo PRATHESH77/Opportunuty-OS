@@ -24,7 +24,6 @@ const LABELS: Record<string, string> = {
   tasks: "Tasks",
   calendar: "Calendar",
   analytics: "Analytics",
-  integrations: "Integrations",
   settings: "Settings",
 };
 

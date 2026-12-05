@@ -40,7 +40,7 @@ export default function About() {
                 },
                 {
                   title: "Honest empty states",
-                  body: "If there is no data, the product says so. Sample data is labelled. A disconnected integration is a visible state, not a silent guess.",
+                  body: "If live data is unavailable, the product says so clearly. Sample data is labelled and never mixed silently with live discoveries.",
                 },
               ].map((principle) => (
                 <div key={principle.title}>

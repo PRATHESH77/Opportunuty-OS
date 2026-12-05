@@ -34,7 +34,6 @@ const QUICK_LINKS = [
   { label: "Automation", href: "/app/automation", icon: Workflow },
   { label: "Tasks", href: "/app/tasks", icon: ListChecks },
   { label: "Analytics", href: "/app/analytics", icon: BarChart3 },
-  { label: "Integrations", href: "/app/integrations", icon: Workflow },
   { label: "Settings", href: "/app/settings", icon: Settings },
 ];
 

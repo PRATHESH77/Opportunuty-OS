@@ -55,7 +55,7 @@ const PLANS = [
       "Autonomous workflow engine & Approval Centre",
       "Audit log retention",
       "Priority support and onboarding",
-      "Custom integration review",
+      "Custom deployment review",
     ],
     cta: "Start 14-day trial",
   },
@@ -74,8 +74,8 @@ export default function Pricing() {
               Priced for growing businesses.
             </h1>
             <p className="mt-4 text-[14.5px] leading-7 text-muted">
-              Every plan includes the full evidence model. Integration usage is billed by your own providers, so you keep
-              control of search and enrichment costs.
+              Every plan includes the full evidence model, deterministic eligibility rules, and workspace isolation
+              with zero exposure of server secrets.
             </p>
             <div className="mt-6 flex justify-center">
               <Segmented
@@ -137,25 +137,14 @@ export default function Pricing() {
           })}
         </div>
 
-        <div className="mx-auto mt-8 max-w-[1200px] px-5 sm:px-8">
-          <div className="rounded-xl border border-line bg-panel p-5 text-[12px] leading-6 text-muted">
-            <p className="font-medium text-ink">About integration costs</p>
-            <p className="mt-1">
-              Discovery and company enrichment call your own Olostep and Crustdata accounts, billed by those providers.
-              OpportunityOS does not resell search credits. If no provider is connected, the app stays fully usable with the
-              labelled sample dataset.
-            </p>
-          </div>
-        </div>
-
         <div className="mx-auto mt-10 max-w-[1200px] px-5 sm:px-8">
           <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">Common questions</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {[
-              { q: "Can I evaluate without API keys?", a: "Yes. The demo workspace ships with clearly labelled sample opportunities, companies, leads and proposals so every screen is usable before you connect anything." },
-              { q: "What happens when a key expires?", a: "Agent runs fail with the provider error and the integration shows an error state. Nothing is presented as a successful search." },
+              { q: "Can I evaluate right away?", a: "Yes. Every workspace can start with labelled sample opportunities, companies, leads and proposals so every screen is usable immediately." },
+              { q: "Are any secrets exposed in the browser?", a: "No. All external discovery, database access and AI operations happen strictly server-side with zero secrets sent to the frontend." },
               { q: "Do you store our proposal content?", a: "Yes, in your workspace database. Exports are available to administrators at any time from Settings." },
-              { q: "Is an LLM required?", a: "No. Qualification is deterministic. Proposal drafts use templates when no LLM provider is configured, with placeholders for unknown facts." },
+              { q: "Is an AI model required?", a: "No. Qualification is deterministic. Proposal drafts also support structured templates with explicit placeholders for unknown facts." },
             ].map((item) => (
               <div key={item.q} className="rounded-xl border border-line bg-panel p-4">
                 <p className="text-[12.5px] font-semibold text-ink">{item.q}</p>
@@ -170,7 +159,7 @@ export default function Pricing() {
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-5 sm:flex-row sm:items-center sm:px-8">
           <div>
             <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">Need a custom rollout?</h2>
-            <p className="mt-1 text-[13px] text-muted">We can review integrations, roles and data residency requirements.</p>
+            <p className="mt-1 text-[13px] text-muted">We can review workflows, roles and data residency requirements.</p>
           </div>
           <Link to="/contact">
             <Button variant="secondary">Contact sales <ArrowRight className="h-4 w-4" /></Button>

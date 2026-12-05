@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  ArrowRight,
   Bookmark,
   Building2,
   CheckCircle2,
@@ -295,13 +294,12 @@ export default function Discover() {
         description="Run Procurement Radar (tenders, RFPs, grants) or B2B Customer Radar against your saved business profile."
         actions={
           <div className="flex items-center gap-2">
-            <Badge tone={olostepConnected ? "success" : "warning"}>
-              {olostepConnected ? "Olostep connected" : "Olostep not connected"}
+            <Badge tone={olostepConnected ? "success" : "neutral"}>
+              {olostepConnected ? "Procurement live ready" : "Sample dataset active"}
             </Badge>
-            <Badge tone={crustdataConnected ? "success" : "warning"}>
-              {crustdataConnected ? "Crustdata connected" : "Crustdata not connected"}
+            <Badge tone={crustdataConnected ? "success" : "neutral"}>
+              {crustdataConnected ? "B2B live ready" : "B2B sample ready"}
             </Badge>
-            <Link to="/app/integrations"><Button size="sm" variant="secondary">Manage integrations</Button></Link>
           </div>
         }
       />
@@ -529,9 +527,6 @@ export default function Discover() {
                 <div className="mx-4 mb-4 rounded-lg border border-danger/25 bg-danger/[0.05] p-3">
                   <p className="text-[11.5px] font-medium text-danger">This search did not complete</p>
                   <p className="mt-0.5 text-[11.5px] leading-5 text-muted">{job.data.error}</p>
-                  <Link to="/app/integrations" className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline">
-                    Open integrations <ArrowRight className="h-3 w-3" />
-                  </Link>
                 </div>
               ) : null}
             </Card>

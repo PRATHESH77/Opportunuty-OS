@@ -44,7 +44,7 @@ export default function Contact() {
             Tell us what your business development needs.
           </h1>
           <p className="mt-4 max-w-[600px] text-[14.5px] leading-7 text-muted">
-            Product questions, integration reviews and rollout planning. Enquiries are recorded in our system with a
+            Product questions, architecture reviews and rollout planning. Enquiries are recorded in our system with a
             reference you can quote in follow-ups.
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function Contact() {
                       onChange={(event) => update("topic")(event.target.value)}
                       className="field h-9"
                     >
-                      {["Sales", "Product question", "Integrations", "Support", "Partnership"].map((topic) => (
+                      {["Sales", "Product question", "Onboarding", "Support", "Partnership"].map((topic) => (
                         <option key={topic}>{topic}</option>
                       ))}
                     </select>
@@ -116,7 +116,7 @@ export default function Contact() {
           <div className="space-y-3">
             {[
               { icon: Mail, title: "Email", body: "Enquiries recorded here are routed to your workspace owner. For account-specific issues, include your workspace name." },
-              { icon: ShieldCheck, title: "Data handling", body: "Messages are stored as audit records in the platform database. Do not include API keys or passwords." },
+              { icon: ShieldCheck, title: "Data handling", body: "Messages are stored as audit records in the platform database. Do not include passwords or sensitive secrets." },
             ].map((item) => {
               const Icon = item.icon;
               return (

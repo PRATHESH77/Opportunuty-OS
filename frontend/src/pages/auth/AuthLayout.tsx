@@ -48,7 +48,7 @@ export function AuthLayout({
 
         <div className="flex items-center gap-2 text-[11.5px] text-white/55">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Workspace-isolated data · Encrypted provider credentials
+          Workspace-isolated data · Server-side security &amp; audit logs
         </div>
       </div>
 

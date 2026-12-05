@@ -455,36 +455,6 @@ export interface Notification {
   created_at: string;
 }
 
-export interface IntegrationField {
-  key: string;
-  label: string;
-  secret: boolean;
-  placeholder: string;
-  env: string | null;
-  value: string;
-  masked: string;
-  satisfied: boolean;
-}
-
-export interface Integration {
-  provider: string;
-  name: string;
-  description: string;
-  category: string;
-  docs_url: string;
-  status: string;
-  configured?: boolean;
-  connected: boolean;
-  env_configured: boolean;
-  fields: IntegrationField[];
-  config: Record<string, unknown>;
-  last_success_at: string;
-  last_tested_at: string;
-  last_error: string;
-  last_response?: string;
-  last_execution_id?: string;
-}
-
 export interface DiscoveryStage {
   key: string;
   label: string;
@@ -548,15 +518,6 @@ export interface DashboardData {
   activity: { kind: string; title: string; at: string; actor: string }[];
   insights: string[];
   analytics: AnalyticsData;
-  integration_health?: {
-    provider: string;
-    name: string;
-    status: string;
-    connected: boolean;
-    configured: boolean;
-    last_tested_at: string;
-    last_error: string;
-  }[];
   onboarding_complete: boolean;
 }
 

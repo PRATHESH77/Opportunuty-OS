@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -9,7 +8,6 @@ import {
   Clock,
   Pause,
   Play,
-  Settings2,
   Terminal,
   XCircle,
 } from "lucide-react";
@@ -26,10 +24,10 @@ import { Modal } from "@/components/ui/dialog";
 import { FormField, Select, Textarea } from "@/components/ui/input";
 
 const PROVIDER_HINT: Record<string, string> = {
-  discovery: "Requires Olostep",
-  intelligence: "Requires Crustdata",
+  discovery: "Server-side procurement discovery",
+  intelligence: "Server-side company intelligence",
   qualification: "Deterministic rules engine",
-  proposal: "Templates + optional OpenAI / Gemini",
+  proposal: "Structured templates + AI drafting",
   workflow: "Native Autonomous Execution Engine",
 };
 
@@ -150,12 +148,9 @@ export default function Agents() {
         title="AI agents"
         description="Five specialised agents with recorded execution history, hand-offs and human approval gates."
         actions={
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="primary" onClick={() => setPipelineOpen(true)}>
-              <Play className="h-3.5 w-3.5" /> Run pipeline
-            </Button>
-            <Link to="/app/integrations"><Button size="sm" variant="secondary"><Settings2 className="h-3.5 w-3.5" /> Agent integrations</Button></Link>
-          </div>
+          <Button size="sm" variant="primary" onClick={() => setPipelineOpen(true)}>
+            <Play className="h-3.5 w-3.5" /> Run pipeline
+          </Button>
         }
       />
 
@@ -241,7 +236,6 @@ export default function Agents() {
                 >
                   {agent.status === "active" ? <><Pause className="h-3 w-3" /> Pause</> : <><Play className="h-3 w-3" /> Resume</>}
                 </Button>
-                <Link to="/app/integrations" className="ml-auto text-[11px] font-medium text-accent hover:underline">Configure</Link>
               </div>
             </Card>
           ))}
@@ -348,8 +342,7 @@ export default function Agents() {
           {runTarget?.key === "discovery" ? (
             <p className="flex gap-2 rounded-lg border border-warning/25 bg-warning/[0.06] p-3 text-[11.5px] leading-5 text-muted">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
-              Live discovery needs an Olostep API key. Without it the run fails with an explicit integration error and no
-              opportunities are created.
+              Live discovery requires active server-side discovery access. If unavailable, the run stops with an explicit error and never fabricates records.
             </p>
           ) : null}
 

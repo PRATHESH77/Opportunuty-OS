@@ -385,21 +385,6 @@ export default function Dashboard() {
               ))
             )}
           </div>
-          {data.integration_health?.length ? (
-            <div className="border-t border-line px-4 py-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="label-caps">Integration health</span>
-                <Link to="/app/integrations" className="text-[11px] font-medium text-accent hover:underline">Manage</Link>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {data.integration_health.map((item) => (
-                  <Badge key={item.provider} tone={item.connected ? "success" : item.status === "error" ? "danger" : item.configured ? "warning" : "neutral"}>
-                    {item.name}: {item.connected ? "Connected" : item.status === "error" ? "Error" : item.configured ? "Untested" : "Disconnected"}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </Card>
       </div>
 
