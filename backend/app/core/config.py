@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/api/v1"
 
     DATABASE_URL: str = "sqlite:///./opportunityos.db"
+    SUPABASE_DB_URL: str = ""
     DB_POOL_SIZE: int = 5
     DB_MAX_OVERFLOW: int = 10
     DB_POOL_RECYCLE: int = 1800
@@ -74,6 +75,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_settings(self):
+        if not (self.DATABASE_URL or "").strip() and (self.SUPABASE_DB_URL or "").strip():
+            self.DATABASE_URL = self.SUPABASE_DB_URL.strip()
         self.DATABASE_URL = normalize_database_url(self.DATABASE_URL)
         if self.ENV.lower() == "production":
             insecure_defaults = (
