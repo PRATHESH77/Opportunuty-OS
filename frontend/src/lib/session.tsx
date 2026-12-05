@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ApiError, get, post, put, setWorkspaceId } from "./api";
+import { ApiError, get, post, put, setAccessToken, setWorkspaceId } from "./api";
 import type { Session, WorkspaceEntry } from "./types";
 
 interface AuthValue {
@@ -58,13 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void reload();
-    const onUnauthorized = () => setSession(null);
+    const onUnauthorized = () => {
+      setAccessToken(null);
+      setSession(null);
+    };
     window.addEventListener("oos:unauthorized", onUnauthorized);
     return () => window.removeEventListener("oos:unauthorized", onUnauthorized);
   }, [reload]);
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await post<Session>("/auth/login", { email, password });
+    if (data.access_token) setAccessToken(data.access_token);
     if (data.business) setWorkspaceId(data.business.id);
     queryClient.clear();
     setSession({ user: data.user, business: data.business, role: data.role });
@@ -74,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (payload: { full_name: string; email: string; password: string; business_name: string }) => {
     const data = await post<Session>("/auth/register", payload);
+    if (data.access_token) setAccessToken(data.access_token);
     if (data.business) setWorkspaceId(data.business.id);
     queryClient.clear();
     setSession({ user: data.user, business: data.business, role: data.role });
@@ -84,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await post("/auth/logout");
     queryClient.clear();
+    setAccessToken(null);
     setSession(null);
     setWorkspaceId(null);
   }, [queryClient]);

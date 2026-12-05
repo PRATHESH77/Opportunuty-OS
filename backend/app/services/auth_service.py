@@ -47,10 +47,11 @@ def tokens_for(user):
 
 
 def cookie_kwargs() -> dict:
+    is_secure = bool(settings.COOKIE_SECURE or settings.ENV.lower() == "production")
     return {
         "httponly": True,
-        "samesite": "lax",
-        "secure": bool(settings.COOKIE_SECURE or settings.ENV.lower() == "production"),
+        "samesite": "none" if is_secure else "lax",
+        "secure": is_secure,
         "domain": settings.COOKIE_DOMAIN or None,
         "path": "/",
     }

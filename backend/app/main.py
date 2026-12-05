@@ -80,7 +80,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-allowed_origins = [settings.FRONTEND_URL]
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in (settings.FRONTEND_URL or "").split(",")
+    if origin.strip()
+]
 if settings.ENV.lower() != "production":
     for dev_origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
         if dev_origin not in allowed_origins:

@@ -47,6 +47,7 @@ export interface Session {
   user: User;
   business: Business | null;
   role: Role | null;
+  access_token?: string;
 }
 
 export interface WorkspaceEntry {
