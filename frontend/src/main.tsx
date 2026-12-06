@@ -7,6 +7,7 @@ import App from "./App";
 import { AuthProvider } from "./lib/session";
 import { ThemeProvider } from "./lib/theme";
 import "./index.css";
+import "./styles/mobile.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
