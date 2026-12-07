@@ -17,11 +17,6 @@ export function formatDate(value?: string | null, fallback = "—") {
   return date ? format(date, "d MMM yyyy") : fallback;
 }
 
-export function formatShortDate(value?: string | null, fallback = "—") {
-  const date = parseDate(value);
-  return date ? format(date, "d MMM") : fallback;
-}
-
 export function formatDateTime(value?: string | null, fallback = "—") {
   const date = parseDate(value);
   return date ? format(date, "d MMM yyyy, HH:mm") : fallback;
@@ -33,7 +28,7 @@ export function relativeTime(value?: string | null, fallback = "—") {
   return `${formatDistanceToNowStrict(date)} ago`;
 }
 
-export function daysUntil(value?: string | null): number | null {
+function daysUntil(value?: string | null): number | null {
   const date = parseDate(value);
   if (!date) return null;
   const diff = date.getTime() - new Date().setHours(0, 0, 0, 0);
@@ -96,11 +91,6 @@ export function scoreTone(score: number) {
 
 export function truncate(value: string, length = 120) {
   return value.length > length ? `${value.slice(0, length).trimEnd()}…` : value;
-}
-
-export function percentChange(value: number | null | undefined) {
-  if (value === null || value === undefined) return null;
-  return `${value > 0 ? "+" : ""}${value}%`;
 }
 
 export function downloadFile(filename: string, content: string, type = "text/csv;charset=utf-8") {

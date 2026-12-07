@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_workspace
+from app.api.deps import get_current_user, get_workspace, get_workspace_resource
 from app.api.serialize import task_out
 from app.core.time import utcnow_iso, utcnow_naive
 from app.database.database import get_db
@@ -45,9 +45,7 @@ def create_task(payload: TaskIn, workspace=Depends(get_workspace), db: Session =
 @router.put("/{task_id}")
 def update_task(task_id: str, payload: TaskUpdateIn, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    task = db.get(Task, task_id)
-    if not task or task.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Task not found.")
+    task = get_workspace_resource(db, Task, task_id, business.id, "Task")
     data = payload.model_dump(exclude_unset=True)
     if data.get("status") and data["status"] not in ("open", "done"):
         raise HTTPException(status_code=422, detail="Task status must be open or done.")
@@ -65,9 +63,7 @@ def update_task(task_id: str, payload: TaskUpdateIn, workspace=Depends(get_works
 @router.delete("/{task_id}")
 def delete_task(task_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    task = db.get(Task, task_id)
-    if not task or task.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Task not found.")
+    task = get_workspace_resource(db, Task, task_id, business.id, "Task")
     db.delete(task)
     db.commit()
     return {"detail": "Task deleted."}

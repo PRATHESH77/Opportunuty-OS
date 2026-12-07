@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_workspace
+from app.api.deps import get_workspace, get_workspace_resource
 from app.api.serialize import notification_out
 from app.database.database import get_db
 from app.models import Notification
@@ -26,9 +26,7 @@ def list_notifications(limit: int = 20, workspace=Depends(get_workspace), db: Se
 @router.post("/{notification_id}/read")
 def mark_read(notification_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    notification = db.get(Notification, notification_id)
-    if not notification or notification.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Notification not found.")
+    notification = get_workspace_resource(db, Notification, notification_id, business.id, "Notification")
     notification.read = True
     db.commit()
     return notification_out(notification)

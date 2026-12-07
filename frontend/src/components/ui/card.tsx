@@ -28,11 +28,3 @@ export function CardHeader({
     </div>
   );
 }
-
-export function CardBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("p-5", className)}>{children}</div>;
-}
-
-export function SectionTitle({ children, className }: { children: ReactNode; className?: string }) {
-  return <h2 className={cn("text-[15px] font-semibold text-ink", className)}>{children}</h2>;
-}

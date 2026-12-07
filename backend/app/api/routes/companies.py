@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.intelligence_agent import run as run_intelligence
 from app.agents.base import AgentContext, IntegrationNotConfigured, StepLog
-from app.api.deps import get_workspace
+from app.api.deps import get_workspace, get_workspace_resource
 from app.api.serialize import company_out, evidence_out, lead_out, opportunity_out
 from app.database.database import get_db
 from app.models import (
@@ -66,9 +66,7 @@ def create_company(payload: CompanyIn, workspace=Depends(get_workspace), db: Ses
 @router.get("/{company_id}")
 def get_company(company_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    company = db.get(Company, company_id)
-    if not company or company.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Company not found.")
+    company = get_workspace_resource(db, Company, company_id, business.id, "Company")
     leads = db.execute(select(Lead).where(Lead.business_id == business.id, Lead.company_id == company.id)).scalars().all()
     if not leads and company.name:
         leads = db.execute(
@@ -95,9 +93,7 @@ def get_company(company_id: str, workspace=Depends(get_workspace), db: Session =
 @router.put("/{company_id}")
 def update_company(company_id: str, payload: CompanyUpdateIn, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    company = db.get(Company, company_id)
-    if not company or company.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Company not found.")
+    company = get_workspace_resource(db, Company, company_id, business.id, "Company")
     for key, value in payload.model_dump(exclude_unset=True).items():
         if value is not None:
             setattr(company, key, value)
@@ -108,9 +104,7 @@ def update_company(company_id: str, payload: CompanyUpdateIn, workspace=Depends(
 @router.post("/{company_id}/enrich")
 def enrich_company(company_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    company = db.get(Company, company_id)
-    if not company or company.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Company not found.")
+    company = get_workspace_resource(db, Company, company_id, business.id, "Company")
     agent = db.execute(
         select(Agent).where(Agent.business_id == business.id, Agent.key == "intelligence")
     ).scalars().first()
@@ -130,9 +124,7 @@ def enrich_company(company_id: str, workspace=Depends(get_workspace), db: Sessio
 @router.post("/{company_id}/report")
 def generate_company_report(company_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    company = db.get(Company, company_id)
-    if not company or company.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Company not found.")
+    company = get_workspace_resource(db, Company, company_id, business.id, "Company")
     products = db.execute(select(BusinessProduct).where(BusinessProduct.business_id == business.id)).scalars().all()
     services = db.execute(select(BusinessService).where(BusinessService.business_id == business.id)).scalars().all()
     report = evaluate_company_suitability(business, products, services, {
@@ -153,9 +145,7 @@ def generate_company_report(company_id: str, workspace=Depends(get_workspace), d
 @router.post("/{company_id}/convert-to-lead", status_code=201)
 def convert_company_to_lead(company_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    company = db.get(Company, company_id)
-    if not company or company.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Company not found.")
+    company = get_workspace_resource(db, Company, company_id, business.id, "Company")
     existing = db.execute(
         select(Lead).where(Lead.business_id == business.id, Lead.company_id == company.id)
     ).scalars().first()
@@ -186,9 +176,7 @@ def convert_company_to_lead(company_id: str, workspace=Depends(get_workspace), d
 @router.delete("/{company_id}")
 def delete_company(company_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    company = db.get(Company, company_id)
-    if not company or company.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Company not found.")
+    company = get_workspace_resource(db, Company, company_id, business.id, "Company")
     db.delete(company)
     db.commit()
     return {"detail": "Company deleted."}

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_workspace
+from app.api.deps import get_current_user, get_workspace, get_workspace_resource
 from app.api.serialize import evidence_out, match_out, opportunity_out, proposal_out
 from app.core.time import utcnow_iso
 from app.database.database import get_db
@@ -152,9 +152,7 @@ def create_opportunity(payload: OpportunityCreateIn, workspace=Depends(get_works
 @router.get("/{opportunity_id}")
 def get_opportunity(opportunity_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     requirements = db.execute(
         select(OpportunityRequirement).where(OpportunityRequirement.opportunity_id == opp.id)
     ).scalars().all()
@@ -198,9 +196,7 @@ def get_opportunity(opportunity_id: str, workspace=Depends(get_workspace), db: S
 @router.post("/{opportunity_id}/qualify")
 def qualify(opportunity_id: str, payload: dict | None = None, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     weights = (payload or {}).get("weights") if isinstance(payload, dict) else None
     result = run_qualification(db, business, opp, weights=weights)
     db.add(AuditLog(
@@ -236,9 +232,7 @@ def qualify(opportunity_id: str, payload: dict | None = None, workspace=Depends(
 @router.post("/{opportunity_id}/save")
 def save_opportunity(opportunity_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     opp.status = "saved" if opp.status == "discovered" else opp.status
     db.commit()
     return opportunity_out(opp)
@@ -247,9 +241,7 @@ def save_opportunity(opportunity_id: str, workspace=Depends(get_workspace), db: 
 @router.patch("/{opportunity_id}/status")
 def update_status(opportunity_id: str, payload: StatusIn, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     allowed = {"discovered", "saved", "under_review", "qualified", "proposal_prepared", "submitted", "won", "lost", "archived"}
     if payload.status not in allowed:
         raise HTTPException(status_code=422, detail=f"Status must be one of: {', '.join(sorted(allowed))}")
@@ -265,9 +257,7 @@ def update_status(opportunity_id: str, payload: StatusIn, workspace=Depends(get_
 @router.post("/{opportunity_id}/requirements", status_code=201)
 def add_requirement(opportunity_id: str, payload: dict, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     if not payload.get("label"):
         raise HTTPException(status_code=422, detail="A requirement label is required.")
     req = OpportunityRequirement(
@@ -287,9 +277,7 @@ def add_requirement(opportunity_id: str, payload: dict, workspace=Depends(get_wo
 @router.post("/{opportunity_id}/convert-to-lead")
 def convert_to_lead(opportunity_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     lead = Lead(
         business_id=business.id,
         name=opp.organization or "Buyer contact",
@@ -317,9 +305,7 @@ def add_evidence(
     user=Depends(get_current_user),
 ):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     field = (payload.get("field") or "").strip()
     if not field:
         raise HTTPException(status_code=422, detail="Field name is required.")
@@ -358,9 +344,7 @@ def update_evidence(
     user=Depends(get_current_user),
 ):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     record = db.get(EvidenceRecord, evidence_id)
     if not record or record.business_id != business.id or record.opportunity_id != opp.id:
         raise HTTPException(status_code=404, detail="Evidence record not found.")
@@ -410,9 +394,7 @@ def recheck_source(
     user=Depends(get_current_user),
 ):
     business, _ = workspace
-    opp = db.get(Opportunity, opportunity_id)
-    if not opp or opp.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    opp = get_workspace_resource(db, Opportunity, opportunity_id, business.id, "Opportunity")
     if not opp.source_url or "sample.opportunityos.dev" in opp.source_url:
         raise HTTPException(status_code=400, detail="Source recheck is only available for live external source URLs.")
     if not is_configured(db, business.id, "olostep"):

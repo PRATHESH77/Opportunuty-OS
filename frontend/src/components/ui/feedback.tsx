@@ -120,29 +120,6 @@ export function Avatar({ name, color, size = "md" }: { name?: string | null; col
   );
 }
 
-export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (next: boolean) => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative h-[20px] w-[36px] shrink-0 rounded-full transition-colors",
-        checked ? "bg-accent" : "bg-line",
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-[2px] h-4 w-4 rounded-full bg-white shadow-sm transition-transform",
-          checked ? "translate-x-[18px]" : "translate-x-[2px]",
-        )}
-      />
-    </button>
-  );
-}
-
 export function Sparkline({ values, className, height = 28 }: { values: number[]; className?: string; height?: number }) {
   if (!values.length) return null;
   const max = Math.max(...values, 1);

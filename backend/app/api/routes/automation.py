@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_workspace
+from app.api.deps import get_current_user, get_workspace, get_workspace_resource
 from app.api.serialize import (
     approval_out,
     automation_job_out,
@@ -195,9 +195,7 @@ def _apply_workflow_update(
     workflow_id: str,
     payload: WorkflowUpdateIn,
 ) -> dict:
-    workflow = db.get(Workflow, workflow_id)
-    if not workflow or workflow.business_id != business_id:
-        raise HTTPException(status_code=404, detail="Workflow not found.")
+    workflow = get_workspace_resource(db, Workflow, workflow_id, business_id, "Workflow")
     data = payload.model_dump(exclude_unset=True)
     if data.get("status") and data["status"] not in WORKFLOW_STATUSES:
         raise HTTPException(status_code=422, detail="Invalid workflow status.")
@@ -234,9 +232,7 @@ def patch_workflow(workflow_id: str, payload: WorkflowUpdateIn, workspace=Depend
 @router.delete("/workflows/{workflow_id}")
 def delete_workflow(workflow_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    workflow = db.get(Workflow, workflow_id)
-    if not workflow or workflow.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Workflow not found.")
+    workflow = get_workspace_resource(db, Workflow, workflow_id, business.id, "Workflow")
     db.delete(workflow)
     db.commit()
     return {"detail": "Workflow deleted."}
@@ -251,9 +247,7 @@ def trigger_workflow(
     user=Depends(get_current_user),
 ):
     business, _ = workspace
-    workflow = db.get(Workflow, workflow_id)
-    if not workflow or workflow.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Workflow not found.")
+    workflow = get_workspace_resource(db, Workflow, workflow_id, business.id, "Workflow")
     if workflow.status == "paused":
         raise HTTPException(status_code=400, detail="Resume this workflow before running it.")
     if enqueue:
@@ -272,9 +266,7 @@ def trigger_workflow(
 @router.post("/runs/{run_id}/retry")
 def retry_workflow_run(run_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
     business, _ = workspace
-    prev = db.get(WorkflowRun, run_id)
-    if not prev or prev.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Workflow run not found.")
+    prev = get_workspace_resource(db, WorkflowRun, run_id, business.id, "Workflow run")
     workflow = db.get(Workflow, prev.workflow_id)
     if not workflow or workflow.business_id != business.id:
         raise HTTPException(status_code=404, detail="Associated workflow no longer exists.")
@@ -316,9 +308,7 @@ def list_executions(limit: int = 40, workspace=Depends(get_workspace), db: Sessi
 @router.get("/executions/{execution_id}")
 def get_execution(execution_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    run = db.get(WorkflowRun, execution_id)
-    if not run or run.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Workflow execution not found.")
+    run = get_workspace_resource(db, WorkflowRun, execution_id, business.id, "Workflow execution")
     wf = db.get(Workflow, run.workflow_id) if run.workflow_id else None
     item = workflow_run_out(run)
     item["workflow_name"] = wf.name if wf else "Workflow"
@@ -360,9 +350,7 @@ def create_job(
     if payload.job_type == "workflow.run":
         if not payload.workflow_id:
             raise HTTPException(status_code=422, detail="workflow_id is required for workflow.run jobs.")
-        wf = db.get(Workflow, payload.workflow_id)
-        if not wf or wf.business_id != business.id:
-            raise HTTPException(status_code=404, detail="Workflow not found.")
+        wf = get_workspace_resource(db, Workflow, payload.workflow_id, business.id, "Workflow")
         job, created = AutomationEngine.enqueue_workflow(
             db,
             business,
@@ -395,9 +383,7 @@ def create_job(
 @router.get("/jobs/{job_id}")
 def get_job(job_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    job = db.get(AutomationJob, job_id)
-    if not job or job.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Automation job not found.")
+    job = get_workspace_resource(db, AutomationJob, job_id, business.id, "Automation job")
     return automation_job_out(job)
 
 

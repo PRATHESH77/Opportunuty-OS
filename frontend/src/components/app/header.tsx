@@ -7,7 +7,6 @@ import { cn, relativeTime, titleCase } from "@/lib/utils";
 import { useAuth } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import type { Notification } from "@/lib/types";
-import { Button } from "@/components/ui/button";
 import { Dropdown, MenuItem } from "@/components/ui/dropdown";
 import { Avatar } from "@/components/ui/feedback";
 
@@ -230,13 +229,5 @@ export function Header({ onMenu, onSearch }: { onMenu: () => void; onSearch: () 
         </Dropdown>
       </div>
     </header>
-  );
-}
-
-export function HeaderSearchButton({ onClick }: { onClick: () => void }) {
-  return (
-    <Button variant="secondary" size="sm" onClick={onClick} className="sm:hidden">
-      <Search className="h-3.5 w-3.5" /> Search
-    </Button>
   );
 }

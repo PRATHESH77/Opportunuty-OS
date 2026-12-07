@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_workspace
+from app.api.deps import get_workspace, get_workspace_resource
 from app.api.serialize import business_out, iso, user_out
 from app.core.permissions import require_min_role
 from app.core.time import utcnow_iso, utcnow_naive
@@ -105,9 +105,7 @@ def add_product(payload: ItemIn, workspace=Depends(get_workspace), db: Session =
 def delete_product(item_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, role = workspace
     require_min_role(role, "manager")
-    item = db.get(BusinessProduct, item_id)
-    if not item or item.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Product not found.")
+    item = get_workspace_resource(db, BusinessProduct, item_id, business.id, "Product")
     db.delete(item)
     db.commit()
     return {"detail": "Product removed."}
@@ -128,9 +126,7 @@ def add_service(payload: ItemIn, workspace=Depends(get_workspace), db: Session =
 def delete_service(item_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, role = workspace
     require_min_role(role, "manager")
-    item = db.get(BusinessService, item_id)
-    if not item or item.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Service not found.")
+    item = get_workspace_resource(db, BusinessService, item_id, business.id, "Service")
     db.delete(item)
     db.commit()
     return {"detail": "Service removed."}
@@ -159,11 +155,17 @@ def add_certification(payload: dict, workspace=Depends(get_workspace), db: Sessi
 def members(workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, role = workspace
     rows = db.execute(select(BusinessMember).where(BusinessMember.business_id == business.id)).scalars().all()
-    result = []
-    for row in rows:
-        user = db.get(User, row.user_id)
-        if user:
-            result.append({"id": row.id, "role": row.role, "status": row.status, "user": user_out(user)})
+    user_ids = [row.user_id for row in rows if row.user_id]
+    users_by_id = (
+        {u.id: u for u in db.execute(select(User).where(User.id.in_(user_ids))).scalars().all()}
+        if user_ids
+        else {}
+    )
+    result = [
+        {"id": row.id, "role": row.role, "status": row.status, "user": user_out(users_by_id[row.user_id])}
+        for row in rows
+        if row.user_id in users_by_id
+    ]
     return {"items": result, "role": role}
 
 

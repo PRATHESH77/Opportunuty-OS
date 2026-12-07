@@ -7,9 +7,8 @@ POST /v1/maps       {url, ...}
 POST /v1/answers    {task, json_format}
 Auth: Authorization: Bearer <OLOSTEP_API_KEY>
 """
-import httpx
-
 from app.core.config import settings
+from app.integrations.http import post_json_with_retries
 
 BASE_URL = "https://api.olostep.com/v1"
 
@@ -26,25 +25,19 @@ class OlostepClient:
         self.timeout = timeout or settings.HTTP_TIMEOUT_SECONDS
 
     def _post(self, path: str, payload: dict) -> dict:
-        headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
-        last_error = None
-        for _ in range(settings.MAX_AGENT_RETRIES + 1):
-            try:
-                with httpx.Client(timeout=self.timeout) as client:
-                    response = client.post(f"{BASE_URL}{path}", json=payload, headers=headers)
-                if response.status_code == 429:
-                    last_error = "Olostep rate limit reached (HTTP 429)."
-                    continue
-                if response.status_code in (401, 403):
-                    raise OlostepError("Olostep rejected the API key (HTTP 401/403).")
-                if response.status_code >= 400:
-                    raise OlostepError(f"Olostep returned HTTP {response.status_code} for {path}.")
-                return response.json()
-            except httpx.TimeoutException:
-                last_error = "Olostep request timed out."
-            except httpx.HTTPError as exc:
-                last_error = f"Olostep network error: {exc.__class__.__name__}."
-        raise OlostepError(last_error or "Olostep request failed.")
+        def _handle_error(response):
+            raise OlostepError(f"Olostep returned HTTP {response.status_code} for {path}.")
+
+        return post_json_with_retries(
+            f"{BASE_URL}{path}",
+            payload=payload,
+            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            timeout=self.timeout,
+            error_cls=OlostepError,
+            provider_label="Olostep",
+            auth_error_message="Olostep rejected the API key (HTTP 401/403).",
+            on_error_response=_handle_error,
+        )
 
     def search_raw(
         self,

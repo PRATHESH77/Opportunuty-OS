@@ -1,8 +1,8 @@
 """LLM provider abstraction supporting OpenAI and Google Gemini native APIs."""
 from abc import ABC, abstractmethod
-import httpx
 
 from app.core.config import settings
+from app.integrations.http import post_json_with_retries
 
 
 class LlmError(Exception):
@@ -39,29 +39,25 @@ class OpenAIProvider(LLMProvider):
             "max_tokens": max_tokens,
         }
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
-        last_error = None
-        for _ in range(settings.MAX_AGENT_RETRIES + 1):
-            try:
-                with httpx.Client(timeout=60.0) as client:
-                    response = client.post(url, json=payload, headers=headers)
-                if response.status_code == 429:
-                    last_error = "OpenAI rate limit reached (HTTP 429)."
-                    continue
-                if response.status_code in (401, 403):
-                    raise LlmError("OpenAI rejected the API key or model access (HTTP 401/403).")
-                if response.status_code == 404:
-                    raise LlmError(f"OpenAI model '{self.model}' was not found (HTTP 404).")
-                if response.status_code >= 400:
-                    raise LlmError(f"OpenAI returned HTTP {response.status_code}.")
-                data = response.json()
-                return data["choices"][0]["message"]["content"].strip()
-            except (KeyError, IndexError, TypeError) as exc:
-                raise LlmError("OpenAI response did not include a message.") from exc
-            except httpx.TimeoutException:
-                last_error = "OpenAI request timed out."
-            except httpx.HTTPError as exc:
-                last_error = f"OpenAI request failed: {exc.__class__.__name__}."
-        raise LlmError(last_error or "OpenAI request failed.")
+        def _handle_error(response):
+            if response.status_code == 404:
+                raise LlmError(f"OpenAI model '{self.model}' was not found (HTTP 404).")
+            raise LlmError(f"OpenAI returned HTTP {response.status_code}.")
+
+        data = post_json_with_retries(
+            url,
+            payload=payload,
+            headers=headers,
+            timeout=60.0,
+            error_cls=LlmError,
+            provider_label="OpenAI",
+            auth_error_message="OpenAI rejected the API key or model access (HTTP 401/403).",
+            on_error_response=_handle_error,
+        )
+        try:
+            return data["choices"][0]["message"]["content"].strip()
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LlmError("OpenAI response did not include a message.") from exc
 
 
 class GeminiProvider(LLMProvider):
@@ -94,44 +90,40 @@ class GeminiProvider(LLMProvider):
             "x-goog-api-key": self.api_key,
             "Content-Type": "application/json",
         }
-        last_error = None
-        for _ in range(settings.MAX_AGENT_RETRIES + 1):
-            try:
-                with httpx.Client(timeout=60.0) as client:
-                    response = client.post(url, json=payload, headers=headers)
-                if response.status_code == 429:
-                    last_error = "Gemini quota or rate limit reached (HTTP 429)."
-                    continue
-                if response.status_code in (401, 403):
-                    raise LlmError("Gemini rejected the API key (HTTP 401/403).")
-                if response.status_code == 400:
-                    detail = ""
-                    try:
-                        detail = response.json().get("error", {}).get("message", "")
-                    except ValueError:
-                        pass
-                    if "api key" in detail.lower():
-                        raise LlmError(f"Gemini invalid API key: {detail}")
-                    raise LlmError(f"Gemini bad request (HTTP 400): {detail or 'invalid request'}")
-                if response.status_code == 404:
-                    raise LlmError(f"Gemini model '{self.model}' is unavailable (HTTP 404).")
-                if response.status_code >= 400:
-                    raise LlmError(f"Gemini returned HTTP {response.status_code}.")
-                data = response.json()
-                candidates = data.get("candidates") or []
-                if not candidates:
-                    raise LlmError("Gemini response returned no candidates.")
-                parts = (candidates[0].get("content") or {}).get("parts") or []
-                text_parts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
-                text = "\n".join(text_parts).strip()
-                if not text:
-                    raise LlmError("Gemini candidate contained no text output.")
-                return text
-            except httpx.TimeoutException:
-                last_error = "Gemini request timed out."
-            except httpx.HTTPError as exc:
-                last_error = f"Gemini request failed: {exc.__class__.__name__}."
-        raise LlmError(last_error or "Gemini request failed.")
+        def _handle_error(response):
+            if response.status_code == 400:
+                detail = ""
+                try:
+                    detail = response.json().get("error", {}).get("message", "")
+                except ValueError:
+                    pass
+                if "api key" in detail.lower():
+                    raise LlmError(f"Gemini invalid API key: {detail}")
+                raise LlmError(f"Gemini bad request (HTTP 400): {detail or 'invalid request'}")
+            if response.status_code == 404:
+                raise LlmError(f"Gemini model '{self.model}' is unavailable (HTTP 404).")
+            raise LlmError(f"Gemini returned HTTP {response.status_code}.")
+
+        data = post_json_with_retries(
+            url,
+            payload=payload,
+            headers=headers,
+            timeout=60.0,
+            error_cls=LlmError,
+            provider_label="Gemini",
+            auth_error_message="Gemini rejected the API key (HTTP 401/403).",
+            rate_limit_message="Gemini quota or rate limit reached (HTTP 429).",
+            on_error_response=_handle_error,
+        )
+        candidates = data.get("candidates") or []
+        if not candidates:
+            raise LlmError("Gemini response returned no candidates.")
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        text_parts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
+        text = "\n".join(text_parts).strip()
+        if not text:
+            raise LlmError("Gemini candidate contained no text output.")
+        return text
 
 
 def get_llm_provider(

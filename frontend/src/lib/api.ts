@@ -32,10 +32,6 @@ export function setWorkspaceId(id: string | null) {
   }
 }
 
-export function getWorkspaceId() {
-  return workspaceId;
-}
-
 export function setAccessToken(token: string | null) {
   accessToken = token;
   try {

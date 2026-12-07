@@ -1,3 +1,5 @@
+from typing import TypeVar
+
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -5,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.security import decode_token
 from app.database.database import get_db
 from app.models import Business, BusinessMember, User
+
+TModel = TypeVar("TModel")
 
 ACCESS_COOKIE = "oos_access"
 REFRESH_COOKIE = "oos_refresh"
@@ -49,3 +53,17 @@ def get_workspace(
     if not business:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workspace not found")
     return business, chosen.role
+
+
+def get_workspace_resource(
+    db: Session,
+    model: type[TModel],
+    resource_id: str,
+    business_id: str,
+    label: str = "Resource",
+) -> TModel:
+    """Fetch a workspace-scoped record by ID or raise 404 if missing/unowned."""
+    obj = db.get(model, resource_id)
+    if not obj or getattr(obj, "business_id", None) != business_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"{label} not found.")
+    return obj

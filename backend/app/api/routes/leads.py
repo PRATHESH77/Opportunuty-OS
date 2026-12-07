@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_workspace
+from app.api.deps import get_current_user, get_workspace, get_workspace_resource
 from app.api.serialize import iso, lead_out, proposal_out, task_out
 from app.core.time import utcnow_iso
 from app.database.database import get_db
@@ -149,9 +149,7 @@ def import_leads(payload: CsvImportIn, workspace=Depends(get_workspace), db: Ses
 @router.get("/{lead_id}")
 def get_lead(lead_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    lead = db.get(Lead, lead_id)
-    if not lead or lead.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Lead not found.")
+    lead = get_workspace_resource(db, Lead, lead_id, business.id, "Lead")
     interactions = db.execute(
         select(LeadInteraction).where(LeadInteraction.lead_id == lead.id)
         .order_by(LeadInteraction.created_at.desc())
@@ -187,9 +185,7 @@ def get_lead(lead_id: str, workspace=Depends(get_workspace), db: Session = Depen
 @router.put("/{lead_id}")
 def update_lead(lead_id: str, payload: LeadUpdateIn, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
     business, _ = workspace
-    lead = db.get(Lead, lead_id)
-    if not lead or lead.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Lead not found.")
+    lead = get_workspace_resource(db, Lead, lead_id, business.id, "Lead")
     data = payload.model_dump(exclude_unset=True)
     if data.get("stage") and data["stage"] not in STAGES:
         raise HTTPException(status_code=422, detail="Invalid pipeline stage.")
@@ -223,9 +219,7 @@ def update_lead(lead_id: str, payload: LeadUpdateIn, workspace=Depends(get_works
 @router.delete("/{lead_id}")
 def delete_lead(lead_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    lead = db.get(Lead, lead_id)
-    if not lead or lead.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Lead not found.")
+    lead = get_workspace_resource(db, Lead, lead_id, business.id, "Lead")
     db.delete(lead)
     db.commit()
     return {"detail": "Lead deleted."}
@@ -234,9 +228,7 @@ def delete_lead(lead_id: str, workspace=Depends(get_workspace), db: Session = De
 @router.post("/{lead_id}/interactions", status_code=201)
 def add_interaction(lead_id: str, payload: InteractionIn, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
     business, _ = workspace
-    lead = db.get(Lead, lead_id)
-    if not lead or lead.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Lead not found.")
+    lead = get_workspace_resource(db, Lead, lead_id, business.id, "Lead")
     interaction = LeadInteraction(
         lead_id=lead.id,
         business_id=business.id,
@@ -254,9 +246,7 @@ def add_interaction(lead_id: str, payload: InteractionIn, workspace=Depends(get_
 @router.post("/{lead_id}/convert-to-opportunity")
 def convert_to_opportunity(lead_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    lead = db.get(Lead, lead_id)
-    if not lead or lead.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Lead not found.")
+    lead = get_workspace_resource(db, Lead, lead_id, business.id, "Lead")
     opp = Opportunity(
         business_id=business.id,
         title=f"Engagement — {lead.company_name or lead.name}",

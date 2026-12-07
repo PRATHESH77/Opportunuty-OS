@@ -2,7 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_workspace
+from app.api.deps import get_workspace, get_workspace_resource
 from app.api.serialize import company_out, iso, opportunity_out
 from app.database.database import get_db
 from app.models import Company, DiscoveryJob, Opportunity, SavedSearch
@@ -68,9 +68,7 @@ def list_jobs(workspace=Depends(get_workspace), db: Session = Depends(get_db), l
 @router.get("/jobs/{job_id}")
 def get_job(job_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    job = db.get(DiscoveryJob, job_id)
-    if not job or job.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Discovery job not found.")
+    job = get_workspace_resource(db, DiscoveryJob, job_id, business.id, "Discovery job")
     return job_out(job)
 
 
@@ -87,9 +85,7 @@ def results(
     db: Session = Depends(get_db),
 ):
     business, _ = workspace
-    job = db.get(DiscoveryJob, job_id)
-    if not job or job.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Discovery job not found.")
+    job = get_workspace_resource(db, DiscoveryJob, job_id, business.id, "Discovery job")
 
     ids = list(job.result_ids or [])
     if job.mode == "b2b":
@@ -190,9 +186,7 @@ def create_saved_search(payload: SavedSearchIn, workspace=Depends(get_workspace)
 @router.delete("/saved-searches/{search_id}")
 def delete_saved_search(search_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    item = db.get(SavedSearch, search_id)
-    if not item or item.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Saved search not found.")
+    item = get_workspace_resource(db, SavedSearch, search_id, business.id, "Saved search")
     db.delete(item)
     db.commit()
     return {"detail": "Saved search removed."}

@@ -7,9 +7,8 @@ POST /company/enrich       full company profile for domains or names
 POST /person/search        people search
 Auth: Authorization: Bearer <CRUSTDATA_API_KEY>; header x-api-version.
 """
-import httpx
-
 from app.core.config import settings
+from app.integrations.http import post_json_with_retries
 
 BASE_URL = "https://api.crustdata.com"
 API_VERSION = "2025-11-01"
@@ -34,24 +33,19 @@ class CrustdataClient:
         }
 
     def _post(self, path: str, payload: dict):
-        last_error = None
-        for _ in range(settings.MAX_AGENT_RETRIES + 1):
-            try:
-                with httpx.Client(timeout=self.timeout) as client:
-                    response = client.post(f"{BASE_URL}{path}", json=payload, headers=self._headers())
-                if response.status_code == 429:
-                    last_error = "Crustdata rate limit reached (HTTP 429)."
-                    continue
-                if response.status_code in (401, 403):
-                    raise CrustdataError("Crustdata rejected the API key or your plan does not include this endpoint.")
-                if response.status_code >= 400:
-                    raise CrustdataError(f"Crustdata returned HTTP {response.status_code} for {path}.")
-                return response.json()
-            except httpx.TimeoutException:
-                last_error = "Crustdata request timed out."
-            except httpx.HTTPError as exc:
-                last_error = f"Crustdata network error: {exc.__class__.__name__}."
-        raise CrustdataError(last_error or "Crustdata request failed.")
+        def _handle_error(response):
+            raise CrustdataError(f"Crustdata returned HTTP {response.status_code} for {path}.")
+
+        return post_json_with_retries(
+            f"{BASE_URL}{path}",
+            payload=payload,
+            headers=self._headers(),
+            timeout=self.timeout,
+            error_cls=CrustdataError,
+            provider_label="Crustdata",
+            auth_error_message="Crustdata rejected the API key or your plan does not include this endpoint.",
+            on_error_response=_handle_error,
+        )
 
     @staticmethod
     def _extract_list(data) -> list[dict]:

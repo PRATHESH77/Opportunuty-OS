@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_workspace
+from app.api.deps import get_current_user, get_workspace, get_workspace_resource
 from app.api.serialize import iso, proposal_out
 from app.core.time import utcnow_iso
 from app.database.database import get_db
@@ -88,9 +88,7 @@ def create_proposal(payload: ProposalCreateIn, workspace=Depends(get_workspace),
 @router.get("/{proposal_id}")
 def get_proposal(proposal_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     versions = db.execute(
         select(ProposalVersion).where(ProposalVersion.proposal_id == proposal.id)
         .order_by(ProposalVersion.created_at.desc())
@@ -113,9 +111,7 @@ def get_proposal(proposal_id: str, workspace=Depends(get_workspace), db: Session
 @router.put("/{proposal_id}")
 def update_proposal(proposal_id: str, payload: ProposalUpdateIn, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     data = payload.model_dump(exclude_unset=True)
     autosave = bool(data.pop("autosave", False))
     if data.get("status") and data["status"] not in STATUSES:
@@ -142,9 +138,7 @@ def update_proposal(proposal_id: str, payload: ProposalUpdateIn, workspace=Depen
 @router.get("/{proposal_id}/versions/compare")
 def compare_versions(proposal_id: str, v1: int, v2: int, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     versions = db.execute(
         select(ProposalVersion).where(ProposalVersion.proposal_id == proposal.id)
     ).scalars().all()
@@ -172,9 +166,7 @@ def compare_versions(proposal_id: str, v1: int, v2: int, workspace=Depends(get_w
 @router.post("/{proposal_id}/request-approval")
 def request_approval(proposal_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     if proposal.status != "draft":
         raise HTTPException(status_code=400, detail="Only draft proposals can be sent for approval.")
     proposal.status = "pending_approval"
@@ -193,9 +185,7 @@ def request_approval(proposal_id: str, workspace=Depends(get_workspace), db: Ses
 @router.post("/{proposal_id}/generate")
 def generate_proposal(proposal_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     opportunity = db.get(Opportunity, proposal.opportunity_id) if proposal.opportunity_id else None
     if not opportunity:
         raise HTTPException(status_code=400, detail="Link this proposal to an opportunity before generating content.")
@@ -215,9 +205,7 @@ def generate_proposal(proposal_id: str, workspace=Depends(get_workspace), db: Se
 @router.post("/{proposal_id}/sections/regenerate")
 def regenerate(proposal_id: str, payload: SectionGenerateIn, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     opportunity = db.get(Opportunity, proposal.opportunity_id) if proposal.opportunity_id else None
     if not opportunity:
         raise HTTPException(status_code=400, detail="Link this proposal to an opportunity first.")
@@ -240,9 +228,7 @@ def approve(proposal_id: str, workspace=Depends(get_workspace), db: Session = De
     business, role = workspace
     if role not in ("owner", "administrator", "manager"):
         raise HTTPException(status_code=403, detail="Only an owner, administrator or manager can approve a proposal.")
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     if proposal.status not in ("draft", "pending_approval"):
         raise HTTPException(status_code=400, detail="Only draft proposals can be approved.")
     proposal.status = "approved"
@@ -254,9 +240,7 @@ def approve(proposal_id: str, workspace=Depends(get_workspace), db: Session = De
 @router.post("/{proposal_id}/submit")
 def submit(proposal_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     if proposal.status != "approved":
         raise HTTPException(status_code=400, detail="A proposal must be approved before it is marked submitted.")
     proposal.status = "submitted"
@@ -269,9 +253,7 @@ def submit(proposal_id: str, workspace=Depends(get_workspace), db: Session = Dep
 def export_proposal(proposal_id: str, workspace=Depends(get_workspace), db: Session = Depends(get_db)):
     """Printable HTML document — the browser's print dialog produces the PDF."""
     business, _ = workspace
-    proposal = db.get(Proposal, proposal_id)
-    if not proposal or proposal.business_id != business.id:
-        raise HTTPException(status_code=404, detail="Proposal not found.")
+    proposal = get_workspace_resource(db, Proposal, proposal_id, business.id, "Proposal")
     parts = []
     for section in proposal.sections or []:
         parts.append(

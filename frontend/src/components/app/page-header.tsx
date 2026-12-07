@@ -27,23 +27,3 @@ export function PageHeader({
     </div>
   );
 }
-
-export function SectionHeader({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description?: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="mb-3 flex items-end justify-between gap-3">
-      <div>
-        <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
-        {description ? <p className="mt-0.5 text-[12px] text-muted">{description}</p> : null}
-      </div>
-      {action}
-    </div>
-  );
-}
