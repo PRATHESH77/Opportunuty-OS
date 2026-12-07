@@ -1,13 +1,13 @@
 import csv
 import io
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_workspace
-from app.api.serialize import iso, lead_out, opportunity_out, proposal_out, task_out
+from app.api.serialize import iso, lead_out, proposal_out, task_out
+from app.core.time import utcnow_iso
 from app.database.database import get_db
 from app.models import AuditLog, Company, Lead, LeadInteraction, Opportunity, Proposal, Task
 from app.schemas.lead import CsvImportIn, InteractionIn, LeadIn, LeadUpdateIn
@@ -63,7 +63,7 @@ def create_lead(payload: LeadIn, workspace=Depends(get_workspace), db: Session =
     business, _ = workspace
     data = payload.model_dump()
     data["owner_name"] = data.get("owner_name") or user.full_name
-    lead = Lead(business_id=business.id, last_interaction_at=datetime.utcnow().isoformat(), **data)
+    lead = Lead(business_id=business.id, last_interaction_at=utcnow_iso(), **data)
     db.add(lead)
     db.flush()
     db.add(AuditLog(business_id=business.id, action="lead.created", entity="lead", entity_id=lead.id, actor_name=user.full_name))
@@ -244,7 +244,7 @@ def add_interaction(lead_id: str, payload: InteractionIn, workspace=Depends(get_
         summary=payload.summary,
         author_name=user.full_name,
     )
-    lead.last_interaction_at = datetime.utcnow().isoformat()
+    lead.last_interaction_at = utcnow_iso()
     db.add(interaction)
     db.commit()
     return {"id": interaction.id, "kind": interaction.kind, "summary": interaction.summary,

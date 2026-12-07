@@ -5,11 +5,11 @@ search requires a configured Crustdata key. Without the required provider key,
 the job fails explicitly — results are never fabricated. Users can also query
 the clearly labelled sample dataset that ships with a demo workspace.
 """
-from datetime import datetime
 from urllib.parse import urlparse
 
 from sqlalchemy import select
 
+from app.core.time import utcnow_iso
 from app.database.database import SessionLocal
 from app.integrations.olostep.client import OlostepClient, OlostepError
 from app.models import (
@@ -409,7 +409,7 @@ def execute_job(job_id: str) -> None:
             job.progress = 100
             job.status = "succeeded"
             job.stage = "completed"
-            job.completed_at = datetime.utcnow().isoformat()
+            job.completed_at = utcnow_iso()
             job.stages = stages
             db.commit()
             return
@@ -429,7 +429,7 @@ def execute_job(job_id: str) -> None:
                 "Add an Olostep API key under Integrations, or run the sample dataset search."
             )
             job.stages = stages
-            job.completed_at = datetime.utcnow().isoformat()
+            job.completed_at = utcnow_iso()
             db.commit()
             return
 
@@ -444,7 +444,7 @@ def execute_job(job_id: str) -> None:
             job.stage = "search"
             job.error = str(exc)
             job.stages = stages
-            job.completed_at = datetime.utcnow().isoformat()
+            job.completed_at = utcnow_iso()
             db.commit()
             return
 
@@ -469,7 +469,7 @@ def execute_job(job_id: str) -> None:
         job.progress = 100
         job.status = "succeeded"
         job.stage = "completed"
-        job.completed_at = datetime.utcnow().isoformat()
+        job.completed_at = utcnow_iso()
         job.stages = stages
         db.commit()
     except Exception as exc:  # noqa: BLE001 - surfaced to the user in job.error
@@ -478,7 +478,7 @@ def execute_job(job_id: str) -> None:
         if job:
             job.status = "failed"
             job.error = f"Discovery job failed: {exc.__class__.__name__}"
-            job.completed_at = datetime.utcnow().isoformat()
+            job.completed_at = utcnow_iso()
             db.commit()
     finally:
         db.close()

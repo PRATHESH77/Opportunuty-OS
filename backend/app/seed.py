@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 
 from app.core.security import hash_password
+from app.core.time import utcnow_iso, utcnow_naive
 from app.models import (
     Agent,
     AgentRun,
@@ -50,7 +51,7 @@ def _d(days: int) -> str:
 
 
 def _ago(days: int, hours: int = 0) -> datetime:
-    return datetime.utcnow() - timedelta(days=days, hours=hours)
+    return utcnow_naive() - timedelta(days=days, hours=hours)
 
 
 def _sample_url(slug: str) -> str:
@@ -79,7 +80,7 @@ def _add_opportunity(db, business, data, requirements, evidence_field=None):
     db.flush()
     db.add(OpportunitySource(
         opportunity_id=opp.id, provider=data.get("source_name", "sample"),
-        url=opp.source_url, title=opp.title, retrieved_at=datetime.utcnow().isoformat(),
+        url=opp.source_url, title=opp.title, retrieved_at=utcnow_iso(),
     ))
     for req in requirements:
         db.add(OpportunityRequirement(opportunity_id=opp.id, **req))
@@ -90,7 +91,7 @@ def _add_opportunity(db, business, data, requirements, evidence_field=None):
         value=opp.title,
         source_url=opp.source_url,
         quote=f"Sample listing: {opp.title} — {opp.organization}",
-        retrieved_at=datetime.utcnow().isoformat(),
+        retrieved_at=utcnow_iso(),
         status="sample",
         provider=data.get("source_name", "sample"),
     ))
@@ -281,7 +282,7 @@ def _seed_workflows(db, business):
         risks=["Confirm signed Annexures and GST certificate are attached before final submission."],
         status="pending",
         requested_by="Workflow Agent",
-        expires_at=datetime.utcnow() + timedelta(days=7),
+        expires_at=utcnow_naive() + timedelta(days=7),
     ))
     db.flush()
     return workflows
@@ -672,13 +673,14 @@ def seed_if_empty(db) -> bool:
     ], user.full_name)
 
     # ---------------------------------------------------------------- proposals
-    proposals = [
-        _add_proposal(db, manufacturing, m_opp_1, "pending_approval", user.full_name, 5200000),
-        _add_proposal(db, manufacturing, m_opp_2, "draft", user.full_name, 1250000),
-        _add_proposal(db, manufacturing, m_opp_4, "submitted", user.full_name, 2900000),
-        _add_proposal(db, it_services, i_opp_1, "draft", user.full_name, 3600000),
-        _add_proposal(db, it_services, i_opp_2, "approved", user.full_name, 2750000),
-    ]
+    for biz, opp, status_val, amount in (
+        (manufacturing, m_opp_1, "pending_approval", 5200000),
+        (manufacturing, m_opp_2, "draft", 1250000),
+        (manufacturing, m_opp_4, "submitted", 2900000),
+        (it_services, i_opp_1, "draft", 3600000),
+        (it_services, i_opp_2, "approved", 2750000),
+    ):
+        _add_proposal(db, biz, opp, status_val, user.full_name, amount)
     db.flush()
 
     # ---------------------------------------------------------------- tasks

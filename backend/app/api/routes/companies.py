@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.agents.intelligence_agent import run as run_intelligence
 from app.agents.base import AgentContext, IntegrationNotConfigured, StepLog
 from app.api.deps import get_workspace
-from app.api.serialize import company_out, evidence_out, iso, lead_out, opportunity_out
+from app.api.serialize import company_out, evidence_out, lead_out, opportunity_out
 from app.database.database import get_db
 from app.models import (
     Agent,

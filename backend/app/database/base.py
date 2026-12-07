@@ -1,8 +1,9 @@
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, DateTime, String
 from sqlalchemy.orm import declarative_base, declared_attr
+
+from app.core.time import utcnow_naive
 
 Base = declarative_base()
 
@@ -16,8 +17,8 @@ class UUIDMixin:
 
 
 class TimestampMixin:
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utcnow_naive, nullable=False, index=True)
+    updated_at = Column(DateTime, default=utcnow_naive, onupdate=utcnow_naive, nullable=False)
 
 
 class WorkspaceMixin:

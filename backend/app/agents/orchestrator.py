@@ -1,8 +1,9 @@
 """Central orchestrator: coordinates execution, retries, duplicate prevention, approval gates and hand-offs."""
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from sqlalchemy import select
+
+from app.core.time import utcnow_iso, utcnow_naive
 
 from app.agents import (
     discovery_agent,
@@ -42,7 +43,7 @@ def _check_duplicate_run(db, business_id: str, agent: Agent, request: str, param
     if running:
         raise DuplicateRunError(f"{agent.name} already has an active run ({running.id}).")
 
-    cutoff = datetime.utcnow() - timedelta(seconds=10)
+    cutoff = utcnow_naive() - timedelta(seconds=10)
     recent = db.execute(
         select(AgentRun).where(
             AgentRun.business_id == business_id,
@@ -146,7 +147,6 @@ def _execute_run_record(
     else:
         log.add("Orchestrator selected agent", detail=agent.name)
         attempts = max(1, min(max_retries + 1, 3))
-        last_exc = None
         for attempt in range(1, attempts + 1):
             try:
                 ctx.check_cancelled()
@@ -155,28 +155,23 @@ def _execute_run_record(
                     raise TimeoutError(f"Agent exceeded timeout of {timeout_seconds}s")
                 run.status = "success"
                 log.add("Run complete", detail=output.get("summary", ""))
-                last_exc = None
                 break
             except AgentCancelledError as exc:
                 run.status = "cancelled"
                 run.error = str(exc)
                 log.add("Run cancelled", status="skipped", detail=str(exc))
-                last_exc = None
                 break
             except IntegrationNotConfigured as exc:
                 run.status = "failed"
                 run.error = str(exc)
                 log.add("Integration unavailable", status="failed", detail=str(exc))
-                last_exc = None
                 break
             except (ValueError, TimeoutError) as exc:
                 run.status = "failed"
                 run.error = f"{exc.__class__.__name__}: {exc}"
                 log.add("Execution error", status="failed", detail=run.error)
-                last_exc = None
                 break
             except Exception as exc:  # noqa: BLE001
-                last_exc = exc
                 if attempt < attempts:
                     log.add("Transient error — retrying", status="warning", detail=f"Attempt {attempt} failed: {exc.__class__.__name__}")
                 else:
@@ -190,7 +185,7 @@ def _execute_run_record(
     run.duration_ms = log.duration_ms()
     run.agent_key = agent.key
     agent.total_runs = (agent.total_runs or 0) + 1
-    agent.last_run_at = datetime.utcnow()
+    agent.last_run_at = utcnow_naive()
     agent.current_task = ""
     db.commit()
 
@@ -271,7 +266,7 @@ def cancel_run(db, business, run: AgentRun, user_name: str) -> AgentRun:
     run.status = "cancelled"
     run.error = f"Cancelled by {user_name or 'user'}."
     steps = list(run.steps or [])
-    steps.append({"name": "Run cancelled", "status": "skipped", "detail": run.error, "at": datetime.utcnow().isoformat()})
+    steps.append({"name": "Run cancelled", "status": "skipped", "detail": run.error, "at": utcnow_iso()})
     run.steps = steps
     agent = db.get(Agent, run.agent_id)
     if agent and agent.business_id == business.id:

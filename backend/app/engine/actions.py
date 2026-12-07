@@ -1,11 +1,11 @@
 """Central Automation Action Registry with schema validation and business isolation."""
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Callable
 
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 
-from app.engine.approvals import ApprovalError, ApprovalManager
+from app.engine.approvals import ApprovalManager
 from app.engine.logger import NotificationDispatcher, utcnow_naive
 from app.models import (
     ApprovalRequest,
@@ -16,7 +16,6 @@ from app.models import (
     Lead,
     Opportunity,
     OpportunityMatch,
-    OpportunityRequirement,
     Proposal,
     ProposalVersion,
     Task,

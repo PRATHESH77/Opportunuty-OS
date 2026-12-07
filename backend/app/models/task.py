@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, JSON, String, Text
+from sqlalchemy import Boolean, Column, String, Text
 
 from app.database.base import Base, TimestampMixin, UUIDMixin, WorkspaceMixin
 

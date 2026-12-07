@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_workspace
 from app.api.serialize import evidence_out, match_out, opportunity_out, proposal_out
+from app.core.time import utcnow_iso
 from app.database.database import get_db
 from app.integrations.olostep.client import OlostepClient, OlostepError
 from app.models import (
@@ -141,7 +142,7 @@ def create_opportunity(payload: OpportunityCreateIn, workspace=Depends(get_works
     db.flush()
     db.add(OpportunitySource(
         opportunity_id=opp.id, provider="manual", url=opp.source_url,
-        title=opp.title, retrieved_at=datetime.utcnow().isoformat(),
+        title=opp.title, retrieved_at=utcnow_iso(),
     ))
     db.add(AuditLog(business_id=business.id, action="opportunity.created", entity="opportunity", entity_id=opp.id))
     db.commit()
@@ -325,7 +326,7 @@ def add_evidence(
     status = (payload.get("status") or "verified").strip()
     if status not in EVIDENCE_STATUSES:
         raise HTTPException(status_code=422, detail=f"Status must be one of: {', '.join(sorted(EVIDENCE_STATUSES))}")
-    now = datetime.utcnow().isoformat()
+    now = utcnow_iso()
     record = EvidenceRecord(
         business_id=business.id,
         opportunity_id=opp.id,
@@ -364,7 +365,7 @@ def update_evidence(
     if not record or record.business_id != business.id or record.opportunity_id != opp.id:
         raise HTTPException(status_code=404, detail="Evidence record not found.")
 
-    now = datetime.utcnow().isoformat()
+    now = utcnow_iso()
     next_status = payload.get("status", record.status)
     if next_status not in EVIDENCE_STATUSES:
         raise HTTPException(status_code=422, detail=f"Status must be one of: {', '.join(sorted(EVIDENCE_STATUSES))}")

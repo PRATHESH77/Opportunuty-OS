@@ -1,5 +1,4 @@
 import html
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -7,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_workspace
 from app.api.serialize import iso, proposal_out
+from app.core.time import utcnow_iso
 from app.database.database import get_db
 from app.models import AuditLog, Lead, Notification, Opportunity, Proposal, ProposalVersion
 from app.schemas.proposal import ProposalCreateIn, ProposalUpdateIn, SectionGenerateIn
@@ -260,7 +260,7 @@ def submit(proposal_id: str, workspace=Depends(get_workspace), db: Session = Dep
     if proposal.status != "approved":
         raise HTTPException(status_code=400, detail="A proposal must be approved before it is marked submitted.")
     proposal.status = "submitted"
-    proposal.submitted_at = datetime.utcnow().isoformat()
+    proposal.submitted_at = utcnow_iso()
     db.commit()
     return proposal_out(proposal)
 

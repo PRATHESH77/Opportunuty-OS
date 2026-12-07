@@ -5,8 +5,8 @@ recorded as missing/unavailable rather than fabricated.
 """
 import json
 import re
-from datetime import datetime
 
+from app.core.time import utcnow_iso
 from app.integrations.llm.service import generate_text
 
 ALLOWED_REQ_KINDS = {
@@ -337,7 +337,7 @@ def extract_opportunity_from_source(
     business_id: str = "",
 ) -> dict:
     """Return structured opportunity data, requirements, and field-level evidence records."""
-    now = datetime.utcnow().isoformat()
+    now = utcnow_iso()
     combined_text = (raw_text or "").strip() or (fallback_description or "").strip()
 
     fields, requirements, quotes = _deterministic_extract(

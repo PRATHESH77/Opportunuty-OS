@@ -1,11 +1,10 @@
-from datetime import datetime
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_workspace
 from app.api.serialize import task_out
+from app.core.time import utcnow_iso, utcnow_naive
 from app.database.database import get_db
 from app.models import Task
 from app.schemas.task import TaskIn, TaskUpdateIn
@@ -27,7 +26,7 @@ def list_tasks(status_filter: str = "", priority: str = "", workspace=Depends(ge
         "counts": {
             "open": len([t for t in rows if t.status == "open"]),
             "done": len([t for t in rows if t.status == "done"]),
-            "overdue": len([t for t in rows if t.status == "open" and t.due_date and t.due_date[:10] < datetime.utcnow().date().isoformat()]),
+            "overdue": len([t for t in rows if t.status == "open" and t.due_date and t.due_date[:10] < utcnow_naive().date().isoformat()]),
         },
     }
 
@@ -56,7 +55,7 @@ def update_task(task_id: str, payload: TaskUpdateIn, workspace=Depends(get_works
         if value is not None:
             setattr(task, key, value)
     if task.status == "done" and not task.completed_at:
-        task.completed_at = datetime.utcnow().isoformat()
+        task.completed_at = utcnow_iso()
     if task.status == "open":
         task.completed_at = ""
     db.commit()

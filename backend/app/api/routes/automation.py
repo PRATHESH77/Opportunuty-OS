@@ -12,7 +12,7 @@ from app.api.serialize import (
 )
 from app.core.permissions import require_min_role
 from app.database.database import get_db
-from app.engine.actions import ActionRegistry, ActionValidationError, UnknownActionError
+from app.engine.actions import ActionRegistry
 from app.engine.approvals import ApprovalError, ApprovalManager
 from app.engine.executor import AutomationEngine
 from app.engine.queue import JobQueue
@@ -537,7 +537,7 @@ def reject_request(
 
 @router.post("/scheduler/tick")
 def run_scheduler_tick(workspace=Depends(get_workspace), db: Session = Depends(get_db)):
-    business, role = workspace
+    _, role = workspace
     require_min_role(role, "manager")
     recovered = JobQueue.recover_expired_leases(db)
     enqueued_ids = JobScheduler.enqueue_due_workflows(db)

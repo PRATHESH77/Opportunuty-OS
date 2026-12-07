@@ -1,16 +1,14 @@
-from datetime import datetime
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_workspace
+from app.api.deps import get_workspace
 from app.api.serialize import business_out, iso, user_out
 from app.core.permissions import require_min_role
+from app.core.time import utcnow_iso, utcnow_naive
 from app.database.database import get_db
 from app.models import (
     AuditLog,
-    Business,
     BusinessCertification,
     BusinessDocument,
     BusinessMember,
@@ -241,7 +239,7 @@ def export_workspace(workspace=Depends(get_workspace), db: Session = Depends(get
         return db.execute(select(model).where(model.business_id == business.id)).scalars().all()
 
     return {
-        "exported_at": datetime.utcnow().isoformat(),
+        "exported_at": utcnow_iso(),
         "business": business_out(business),
         "opportunities": [
             {"id": o.id, "title": o.title, "organization": o.organization, "status": o.status,
@@ -264,7 +262,7 @@ def request_deletion(payload: dict | None = None, workspace=Depends(get_workspac
         action="account.deletion_requested",
         entity="business",
         entity_id=business.id,
-        meta={"requested_at": iso(datetime.utcnow()), "reason": str(reason)[:500]},
+        meta={"requested_at": iso(utcnow_naive()), "reason": str(reason)[:500]},
     ))
     db.commit()
     return {"detail": "Deletion request recorded. Support will confirm before any data is removed."}

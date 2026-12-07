@@ -1,8 +1,9 @@
 """Shared agent execution helpers and business context."""
 import time
-from datetime import datetime
 
 from sqlalchemy import select
+
+from app.core.time import utcnow_iso
 
 
 class IntegrationNotConfigured(Exception):
@@ -27,7 +28,7 @@ class StepLog:
             "name": name,
             "status": status,
             "detail": detail,
-            "at": datetime.utcnow().isoformat(),
+            "at": utcnow_iso(),
             "elapsed_ms": int((time.time() - self.started) * 1000),
             **extra,
         })

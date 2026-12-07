@@ -1,9 +1,10 @@
 import secrets
-from datetime import datetime
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
+
+from app.core.time import utcnow_iso
 
 from app.database.database import get_db
 from app.models import AuditLog
@@ -32,7 +33,7 @@ def submit_contact(payload: ContactIn, db: Session = Depends(get_db)):
             "company": payload.company[:200],
             "topic": payload.topic[:60],
             "message": payload.message[:2000],
-            "received_at": datetime.utcnow().isoformat(),
+            "received_at": utcnow_iso(),
         },
     ))
     db.commit()

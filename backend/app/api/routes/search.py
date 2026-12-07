@@ -3,7 +3,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_workspace
-from app.api.serialize import company_out, lead_out, opportunity_out, proposal_out
 from app.database.database import get_db
 from app.models import Company, Lead, Opportunity, Proposal
 

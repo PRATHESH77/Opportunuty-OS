@@ -3,10 +3,9 @@
 Follows Crustdata 2025-11-01 endpoints (/company/search, /company/enrich, /company/identify).
 Never fabricates contacts, email addresses, buying intent, or company facts.
 """
-from datetime import datetime
-
 from sqlalchemy import select
 
+from app.core.time import utcnow_iso
 from app.integrations.crustdata.client import CrustdataClient, CrustdataError
 from app.models import Company, EvidenceRecord
 from app.services.integration_service import get_credentials, is_configured
@@ -164,7 +163,7 @@ def evaluate_company_suitability(business, products, services, company_data: dic
         "industry_match": industry_match,
         "region_match": region_match,
         "data_gaps": gaps,
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": utcnow_iso(),
     }
 
 
@@ -176,7 +175,7 @@ def upsert_company_from_crustdata(
     parsed: dict,
     existing_company: Company | None = None,
 ) -> Company:
-    now = datetime.utcnow().isoformat()
+    now = utcnow_iso()
     company = existing_company
     if not company and parsed.get("domain"):
         candidates = db.execute(select(Company).where(Company.business_id == business.id)).scalars().all()
@@ -283,7 +282,7 @@ def run_b2b_discovery(db, business, job, stages, params, products, services) -> 
             "Add a Crustdata API key under Integrations, or run the sample dataset search."
         )
         job.stages = stages
-        job.completed_at = datetime.utcnow().isoformat()
+        job.completed_at = utcnow_iso()
         db.commit()
         return
 
@@ -303,7 +302,7 @@ def run_b2b_discovery(db, business, job, stages, params, products, services) -> 
         job.stage = "search"
         job.error = str(exc)
         job.stages = stages
-        job.completed_at = datetime.utcnow().isoformat()
+        job.completed_at = utcnow_iso()
         db.commit()
         return
 
@@ -355,6 +354,6 @@ def run_b2b_discovery(db, business, job, stages, params, products, services) -> 
     job.progress = 100
     job.status = "succeeded"
     job.stage = "completed"
-    job.completed_at = datetime.utcnow().isoformat()
+    job.completed_at = utcnow_iso()
     job.stages = stages
     db.commit()

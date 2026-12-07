@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Float, Integer, JSON, String, Text
+from sqlalchemy import Column, Float, Integer, JSON, String
 
 from app.database.base import Base, TimestampMixin, UUIDMixin, WorkspaceMixin
 

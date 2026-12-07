@@ -1,6 +1,4 @@
 """Proposal agent: drafts proposals with explicit placeholders."""
-from sqlalchemy import select
-
 from app.agents.base import AgentContext
 from app.models import Opportunity, Proposal, ProposalVersion
 from app.services.proposal_service import generate_sections

@@ -1,13 +1,13 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_workspace
-from app.api.serialize import iso, lead_out, opportunity_out, task_out
+from app.api.serialize import iso, opportunity_out
 from app.database.database import get_db
-from app.models import Agent, AgentRun, AuditLog, Business, Lead, LeadInteraction, Opportunity, Proposal, Task
+from app.models import Agent, AgentRun, AuditLog, Lead, LeadInteraction, Opportunity, Proposal, Task
 from app.services.analytics_service import overview
 from app.services.integration_service import PROVIDERS, integration_out
 
@@ -18,7 +18,7 @@ STAGE_ORDER = ["discovered", "under_review", "qualified", "proposal_prepared", "
 
 @router.get("/dashboard")
 def dashboard(days: int = 90, workspace=Depends(get_workspace), db: Session = Depends(get_db), user=Depends(get_current_user)):
-    business, role = workspace
+    business, _ = workspace
     opps = db.execute(
         select(Opportunity).where(Opportunity.business_id == business.id, Opportunity.archived.is_(False))
     ).scalars().all()
@@ -30,7 +30,6 @@ def dashboard(days: int = 90, workspace=Depends(get_workspace), db: Session = De
     open_follow_ups = [
         t for t in tasks if t.status == "open" and t.kind in ("follow_up", "reminder")
     ]
-    previous_window = date.today() - timedelta(days=days * 2)
     previous_opps = [o for o in opps if o.created_at and o.created_at.date() < date.today() - timedelta(days=days)]
 
     def trend(current, previous):

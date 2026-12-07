@@ -1,13 +1,8 @@
 """Execution step logger and internal notification dispatcher."""
-from datetime import datetime, timezone
-
 from sqlalchemy import select
 
+from app.core.time import utcnow_naive
 from app.models import AuditLog, Notification
-
-
-def utcnow_naive() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class ExecutionLogger:
